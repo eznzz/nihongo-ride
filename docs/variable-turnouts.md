@@ -11,7 +11,7 @@ User requirement: irregular widths/lengths and only genuine straight intervals i
 - VariableTurnoutProbe builds the finite synthetic route using the same mesh builder, validates road seam/normals/UVs, all widened edge positions, positive triangles and spatial bounds, raycasts pocket/shoulder surfaces, and parks the real calibrated AE86 in the narrowest generated non-menu pocket. It does not claim visual acceptance or manual driving.
 
 ## Independent numerical checks
-A separate JS approximation of sampled quad/SAT math (not C# or Unity execution) accepted a 15 m radius hairpin and a finite monotonic-Z fixture with three 6 m turnouts, rejected a closed loop. The C# tests also cover an ordinary road whose opposing pockets create a nonlocal footprint conflict, deterministic generation, suitable side/rejection, tapered joins, width profile and asymmetric route tracking. Actual Unity execution is pending.
+A separate JS approximation of sampled quad/SAT math (not C# or Unity execution) accepted a 15 m radius hairpin and a finite monotonic-Z fixture with three 6 m turnouts, rejected a closed loop. The C# tests also cover an ordinary road whose opposing pockets create a nonlocal footprint conflict, deterministic generation, suitable side/rejection, tapered joins, width profile and asymmetric route tracking. User subsequently reported all checks successful; individual logs were not supplied.
 
 ## Verification on the reference Mac
 1. Fetch/pull main, let Unity compile.
@@ -20,3 +20,4 @@ A separate JS approximation of sampled quad/SAT math (not C# or Unity execution)
 4. Proceed to deterministic nonoverlapping endless progression, shared smooth spatial terrain and production bounded streaming only after verification.
 
 No new project assets or desktop build changes. No actual Web FPS/memory measurement.
+

@@ -25,5 +25,9 @@ Approved 1000 m retreat from maximum route progress, hard forward respawn, spati
 
 
 ## Variable turnouts
-Deterministic straight-only turnout layouts, terrain-side scoring, swept footprint clearance, optional streaming/route tracking integration and collider/park probe implemented. Unity execution pending. See [variable turnouts](docs/variable-turnouts.md).
+Deterministic straight-only turnout layouts, terrain-side scoring, swept footprint clearance, optional streaming/route tracking integration and collider/park probe implemented; user confirmed all checks successful. See [variable turnouts](docs/variable-turnouts.md).
+
+
+## Indexed endless regions
+Bounded seeded region generator, disjoint world-space bands, exact portals, local reserved footprint checks, four-region LRU and long-ID spatial chunk selection implemented. Unity 10/100/1000 km mathematical diagnostics pending. Shared terrain, actual endless meshes and Web frame budgeting remain open. See [endless regions](docs/endless-regions.md).
 

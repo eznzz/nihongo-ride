@@ -18,15 +18,15 @@ namespace NihongoRide.Core
         sealed class Quad
         {
             public Point[] P;
-            public double S,T;
+            public double S,T,MinX,MinZ,MaxX,MaxZ;
         }
         static double Cross(Point a,Point b,Point c)=>(b.X-a.X)*(c.Z-a.Z)-(b.Z-a.Z)*(c.X-a.X);
         static Point Edge(MountainRoadStation s,double offset)
         {
             var p=s.Point(offset);return new Point(p.x,p.z);
         }
-        static double Width(TurnoutLayout layout,double s,int side)
-            => layout==null?4.25:layout.ShoulderEdge(s,side);
+        static double Width(TurnoutLayout layout,double s,int side,double reserve)
+            => layout==null?reserve:layout.ShoulderEdge(s,side);
         static double PointDistance(Point a,Point b,Point c)
         {
             double x=c.X-b.X,z=c.Z-b.Z,n=x*x+z*z;
@@ -63,10 +63,12 @@ namespace NihongoRide.Core
             return best;
         }
 
-        public static bool IsClear(SerpentineRoute route,TurnoutLayout layout=null,double clearance=2)
+        public static bool IsClear(SerpentineRoute route,TurnoutLayout layout=null,double clearance=2,double reserveHalfWidth=4.25)
         {
             if(route==null)throw new ArgumentNullException(nameof(route));
             if(layout!=null&&!ReferenceEquals(layout.Route,route))throw new ArgumentException("Wrong route layout.");
+            if(!(reserveHalfWidth>=4.25&&reserveHalfWidth<=10.25)||layout!=null&&reserveHalfWidth!=4.25)
+                throw new ArgumentOutOfRangeException(nameof(reserveHalfWidth));
             if(!(clearance>=0&&clearance<=5))throw new ArgumentOutOfRangeException(nameof(clearance));
             var grid=new Dictionary<(long,long),List<Quad>>();
             var checkedQuads=new HashSet<Quad>();
@@ -79,11 +81,12 @@ namespace NihongoRide.Core
                 if(route.Length-t<1e-6)t=route.Length;
                 var b=route.Sample(t);
                 var q=new Quad{S=s,T=t,P=new[]{
-                    Edge(a,-Width(layout,s,-1)),Edge(a,Width(layout,s,1)),
-                    Edge(b,Width(layout,t,1)),Edge(b,-Width(layout,t,-1))}};
+                    Edge(a,-Width(layout,s,-1,reserveHalfWidth)),Edge(a,Width(layout,s,1,reserveHalfWidth)),
+                    Edge(b,Width(layout,t,1,reserveHalfWidth)),Edge(b,-Width(layout,t,-1,reserveHalfWidth))}};
                 for(int i=0;i<4;i++)if(!(Cross(q.P[i],q.P[(i+1)%4],q.P[(i+2)%4])>1e-10))return false;
                 double minX=double.PositiveInfinity,minZ=minX,maxX=double.NegativeInfinity,maxZ=maxX;
                 foreach(var p in q.P){minX=Math.Min(minX,p.X);minZ=Math.Min(minZ,p.Z);maxX=Math.Max(maxX,p.X);maxZ=Math.Max(maxZ,p.Z);}
+                q.MinX=minX;q.MinZ=minZ;q.MaxX=maxX;q.MaxZ=maxZ;
                 double pad=clearance+2*Approximation;
                 long x0=(long)Math.Floor((minX-pad)/Cell),x1=(long)Math.Floor((maxX+pad)/Cell);
                 long z0=(long)Math.Floor((minZ-pad)/Cell),z1=(long)Math.Floor((maxZ+pad)/Cell);
@@ -98,8 +101,11 @@ namespace NihongoRide.Core
                         if(gap<=1e-8)continue; // only immediate contiguous cells
                         // Local connected road can be separated by less than the nominal
                         // buffer along its own length. Actual overlap is NEVER exempt here.
-                        double local=(clearance+2*Approximation)/(1-4.25/15.0)+2*Step;
+                        double local=(clearance+2*Approximation)/(1-reserveHalfWidth/15.0)+2*Step;
                         double required=gap<=local?2*Approximation:clearance+2*Approximation;
+                        double dx=Math.Max(0,Math.Max(q.MinX-prior.MaxX,prior.MinX-q.MaxX));
+                        double dz=Math.Max(0,Math.Max(q.MinZ-prior.MaxZ,prior.MinZ-q.MaxZ));
+                        if(dx*dx+dz*dz>=required*required)continue;
                         if(Distance(q.P,prior.P)<required*required)return false;
                     }
                 }
@@ -114,3 +120,4 @@ namespace NihongoRide.Core
         }
     }
 }
+
