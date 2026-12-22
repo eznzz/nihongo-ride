@@ -222,7 +222,7 @@ namespace NihongoRide.Runtime
                     for (int i=0;i<4;i++)
                         parkingVerified &= chassis.GetWheelCollider(i).brakeTorque>0 &&
                             Mathf.Abs(chassis.GetWheelCollider(i).motorTorque)<.1f;
-                    bool cruiseOk=index<3 || (cruiseTime>=2.5f && minCruise>=18 && maxCruise<=32);
+                    bool cruiseOk=index<3 || (cruiseTime>=2.5f && minCruise>=Current.Target-2 && maxCruise<=Current.Target+2);
                     bool pass=(brakingAbove10Seconds>0 && brakeLockSeconds/brakingAbove10Seconds<=.35f) && peak>=Current.Target && progress>4 && entrySpeed>15 &&
                               minimumContacts>=3 && minNormalDot>=.98f && maxDrift<=3.5f &&
                               maxHeading<=12f && maxTilt<=18f && maxRollback<=.6f &&
@@ -234,11 +234,8 @@ namespace NihongoRide.Runtime
 
         private void ControlCruise(float speed)
         {
-            float target=Current.Target;
-            float feedForward=.20f+Mathf.Max(0,Current.Grade)*3;
-            float throttle=speed<target+.3f?Mathf.Clamp01(feedForward+(target-speed)*.12f):0;
-            float brake=speed>target+.8f?Mathf.Clamp(.06f+(speed-target-.8f)*.10f,0,.4f):0;
-            Command(throttle,brake);
+            var command=AdaptiveCruise.Command(speed,Current.Target,Current.Grade,Current.Wetness);
+            Command((float)command.throttle,(float)command.brake);
         }
 
         private void BeginBrake(float speed,Vector3 position)
