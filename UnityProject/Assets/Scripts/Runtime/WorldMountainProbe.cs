@@ -111,7 +111,8 @@ namespace NihongoRide.Runtime
             try {BuildRoad();CheckSeams();Physics.SyncTransforms();CheckSupport();CheckCoverage();Finish(true,"All shared mountain geometry gates passed.");
 #if UNITY_EDITOR
                 try { ReportSlopeHotspots(); } catch(Exception e) { Debug.LogError("Slope diagnostics failed: "+e,this); }
-#endif}
+#endif
+            }
             catch(Exception e){Finish(false,e.ToString());}
         }
         bool Within(double x,double z,double margin=0)
