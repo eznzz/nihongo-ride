@@ -23,4 +23,5 @@ A JS numerical recreation of the horizontal solver, 1 m band/reserved quad tests
 3. Run EndlessRoadEnduranceTests, three parameters 10/100/1000 km. Start with 10 km. All accepted regions are validated in the real core; then a 1 km rollback/forward sample run checks spatial selection and immutable high-water. Long tests are CPU workloads, may take time in Editor. Test Runner Output should include ENDLESS ROAD ... KM PASSED with generated/evicted, cached and spatial ID counts. Expected max 4 cached regions and max 32 selected road chunk IDs. These tests are not actual vehicle travel and do not generate scenery or Unity meshes.
 4. Proceed to shared world-space mountain terrain, deterministic indexed turnout/prop layout, chunk mesh streaming, floating origin and frame-budgeted Web generation after these pass. Never confuse the finite geometry diagnostics with the final main-menu visual acceptance build.
 
-No desktop work or third-party assets imported.
+User subsequently replied “passed” to the indexed route checkpoint. Detailed individual endurance logs are not supplied. No desktop work or third-party assets imported.
+
