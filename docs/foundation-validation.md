@@ -1,0 +1,2 @@
+# Foundation validation
+2026-12-22: user-operated Unity 6000.7.1f1 on Intel macOS. EditMode 17 passed, 0 failed, 0 skipped (0.029 s, screenshot). Technical scene generated and Play Mode rendered without visible console errors. Web development output generated (~86 MiB); browser launch confirmed by user. Foundation commit 1aefe9d5848394643ecd1cf3347bc2406f0a41ef. Full atmosphere cycle, browser profiling and visual acceptance remain pending. Next: AE86 GLB import and geometry/wheel calibration; verify importer compatibility with Unity 6.7 and Web before selecting package pin.

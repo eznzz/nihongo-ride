@@ -7,3 +7,4 @@ UnityProject/[Bb]uild*/
 *.csproj
 *.sln
 .DS_Store
+UnityProject/Data/Plugins/lib_burst_generated.*
