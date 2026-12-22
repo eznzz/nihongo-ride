@@ -12,6 +12,7 @@ namespace NihongoRide.Runtime
     {
         const int Rows = 40, Columns = 5;
         readonly SerpentineRoute route;
+        readonly TurnoutLayout layout;
         readonly Transform parent;
         readonly Material material;
         readonly RoadResidency window=new RoadResidency();
@@ -20,13 +21,16 @@ namespace NihongoRide.Runtime
         readonly HashSet<int> active=new HashSet<int>(), next=new HashSet<int>();
         readonly List<int> remove=new List<int>();
         public int Count=>chunks.Count;
+        public int ChunkCount=>bounds.Count;
+        public RoadChunkBounds Bounds(int chunk)=>bounds[chunk];
         public int Peak { get; private set; }
         public int Creates { get; private set; }
         public int Evictions { get; private set; }
 
-        public SerpentineRoadStream(SerpentineRoute route, Transform parent, Material material)
+        public SerpentineRoadStream(SerpentineRoute route, Transform parent, Material material, TurnoutLayout layout=null)
         {
-            this.route=route;this.parent=parent;this.material=material;
+            this.route=route;this.parent=parent;this.material=material;this.layout=layout;
+            if(layout!=null&&!ReferenceEquals(layout.Route,route))throw new ArgumentException("Wrong route layout.");
             int count=(int)Math.Ceiling(route.Length/MountainRoad.ChunkMetres);
             for(int i=0;i<count;i++)
             {
@@ -38,7 +42,12 @@ namespace NihongoRide.Runtime
                     maxX=Math.Max(maxX,p.X);maxZ=Math.Max(maxZ,p.Z);
                 }
                 // 4.25 m paved/shoulder half-width + conservative chord bound.
-                const double pad=4.35;
+                double pad=4.35;
+                if(layout!=null)for(int j=0;j<layout.Count;j++)
+                {
+                    var profile=layout[j];
+                    if(profile.Start<=S(i,Rows)&&profile.End>=S(i,0))pad=Math.Max(pad,4.35+profile.Width);
+                }
                 bounds.Add(new RoadChunkBounds(i,minX-pad,minZ-pad,maxX+pad,maxZ+pad));
             }
         }
@@ -52,8 +61,17 @@ namespace NihongoRide.Runtime
             var p=s.Point(offset);
             return new Vector3((float)p.x,(float)p.y,(float)p.z);
         }
-        Mesh Build(int chunk)
+        double Offset(int column,double station)
         {
+            double basis=MountainRoadMesh.Offset(column);
+            if(layout==null||column==2)return basis;
+            int side=column<2?-1:1;
+            return basis+side*layout.Extra(station,side);
+        }
+        // Diagnostic callers own the returned mesh; streaming uses the same builder.
+        public Mesh BuildMesh(int chunk)
+        {
+            if(chunk<0||chunk>=bounds.Count)throw new ArgumentOutOfRangeException(nameof(chunk));
             var v=new Vector3[(Rows+1)*Columns];var uv=new Vector2[v.Length];
             var n=new Vector3[v.Length];var tangent=new Vector4[v.Length];var tri=new int[Rows*(Columns-1)*6];
             int t=0;
@@ -65,9 +83,9 @@ namespace NihongoRide.Runtime
                 var across=new Vector3((float)Math.Cos(p.Heading),(float)p.Crossfall,-(float)Math.Sin(p.Heading)).normalized;
                 for(int c=0;c<Columns;c++)
                 {
-                    int i=r*Columns+c; double o=MountainRoadMesh.Offset(c);
+                    int i=r*Columns+c; double o=Offset(c,s);
                     v[i]=Point(p,o); uv[i]=new Vector2((float)o,(float)s);
-                    n[i]=Vector3.Cross(Point(b,o)-Point(a,o),across).normalized;
+                    n[i]=Vector3.Cross(Point(b,Offset(c,b.Distance))-Point(a,Offset(c,a.Distance)),across).normalized;
                     tangent[i]=new Vector4(across.x,across.y,across.z,-1);
                     if(r==Rows||c==Columns-1)continue;
                     tri[t++]=i;tri[t++]=i+Columns;tri[t++]=i+1;
@@ -80,7 +98,7 @@ namespace NihongoRide.Runtime
         }
         void Add(int id)
         {
-            var mesh=Build(id);
+            var mesh=BuildMesh(id);
             var go=new GameObject(mesh.name);go.transform.SetParent(parent,false);
             go.AddComponent<MeshFilter>().sharedMesh=mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial=material;
@@ -123,3 +141,4 @@ namespace NihongoRide.Runtime
         }
     }
 }
+

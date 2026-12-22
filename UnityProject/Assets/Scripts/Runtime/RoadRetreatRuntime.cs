@@ -28,7 +28,7 @@ namespace NihongoRide.Runtime
 
         public RoadRetreatRuntime(SerpentineRoute route, double initialStation, VehicleChassis chassis,
             AE86DriveController drive, Func<Vector3,(double x,double z)> routePosition,
-            Func<double,Pose?> preparePose, Action cameraCut)
+            Func<double,Pose?> preparePose, Action cameraCut, TurnoutLayout layout=null)
         {
             if(route==null||chassis==null||chassis.Body==null||drive==null)
                 throw new ArgumentException("Route and initialized vehicle required.");
@@ -37,7 +37,9 @@ namespace NihongoRide.Runtime
             this.preparePose=preparePose??throw new ArgumentNullException(nameof(preparePose));
             this.cameraCut=cameraCut??throw new ArgumentNullException(nameof(cameraCut));
             var p=routePosition(chassis.Body.position);
-            tracker=new RouteStationTracker(route.Sample,route.Length,initialStation,p.x,p.z);
+            if(layout!=null&&!ReferenceEquals(layout.Route,route))throw new ArgumentException("Wrong route layout.");
+            tracker=new RouteStationTracker(route.Sample,route.Length,initialStation,p.x,p.z,
+                layout==null?null:new Func<double,int,double>((s,side)=>layout.ShoulderEdge(s,side)+1.25));
             retreat=new RouteRetreat(initialStation);
             routeStart=route.Sample(0);
         }
@@ -107,3 +109,4 @@ namespace NihongoRide.Runtime
         }
     }
 }
+

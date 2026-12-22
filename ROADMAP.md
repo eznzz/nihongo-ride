@@ -21,5 +21,9 @@ After all prerequisite implementation, integration and calibration, deliver a re
 See [endless road architecture](docs/endless-road-architecture.md). After turnout calibration, prioritize curvature-based route extension, variable straight-section turnouts, bounded streaming, pooling/floating origin, endurance and Web profiling before large-scale scenery population. Existing visual acceptance gate remains mandatory.
 
 ## Limited backtracking
-Approved 1000 m retreat from maximum route progress, hard forward respawn, spatial road residency. Finite diagnostic implementation and targeted tests added; Unity execution pending. See [limited retreat](docs/limited-retreat.md).
+Approved 1000 m retreat from maximum route progress, hard forward respawn, spatial road residency. Finite diagnostic implementation and targeted tests added; user reported passed (detailed individual logs not supplied). See [limited retreat](docs/limited-retreat.md).
+
+
+## Variable turnouts
+Deterministic straight-only turnout layouts, terrain-side scoring, swept footprint clearance, optional streaming/route tracking integration and collider/park probe implemented. Unity execution pending. See [variable turnouts](docs/variable-turnouts.md).
 

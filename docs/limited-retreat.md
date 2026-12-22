@@ -15,7 +15,7 @@ Approved 2026-12-22. Unity URP / Web only. Diagnostic, not final visual acceptan
 | 3 | 21 | 3828 |
 | 5 | 32 | 6377 |
 
-The earlier centre-point-only estimate of 6/18/30 was optimistic; bounding rectangles conservatively include nearby road edges. 1000 m history corresponds to at most 14 intersecting 80 m station chunks, but they are not all kept rendered. These counts do not measure actual Unity heap, WebAssembly memory, VRAM, collider cooking or FPS; scenery, terrain and camera separation can increase workload. A 32-road-chunk cap is a diagnostic configuration, not a proven production limit. Test cases mirror the model; Unity execution pending.
+The earlier centre-point-only estimate of 6/18/30 was optimistic; bounding rectangles conservatively include nearby road edges. 1000 m history corresponds to at most 14 intersecting 80 m station chunks, but they are not all kept rendered. These counts do not measure actual Unity heap, WebAssembly memory, VRAM, collider cooking or FPS; scenery, terrain and camera separation can increase workload. A 32-road-chunk cap is a diagnostic configuration, not a proven production limit. Test cases mirror the model. The user replied “passed” to the previous retreat checkpoint; individual logs and actual browser measurements were not supplied.
 
 ## Local verification
 1. Fetch/pull main, open the existing Unity project, wait for compilation.
@@ -24,4 +24,5 @@ The earlier centre-point-only estimate of 6/18/30 was optimistic; bounding recta
 4. The calibrated AE86DriveController torque equations are unchanged; regression of handling is required at the next integration milestone.
 
 ## Next
-Variable straight-only turnouts, robust nonoverlapping endless progression/occupancy, spatial mountain tiles (smooth support through hairpins), pooling, render/collider residency separation, floating origin, full ride lifecycle and endurance/Web profiling remain open. No geometry from Crimed Slide or third-party game is imported.
+Variable straight-only turnout implementation is now tracked separately in [variable turnouts](variable-turnouts.md). Robust nonoverlapping endless progression/occupancy, spatial mountain tiles (smooth support through hairpins), pooling, render/collider residency separation, floating origin, full ride lifecycle and endurance/Web profiling remain open. No geometry from Crimed Slide or third-party game is imported.
+

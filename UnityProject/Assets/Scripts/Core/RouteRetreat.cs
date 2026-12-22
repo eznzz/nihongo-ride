@@ -60,13 +60,15 @@ namespace NihongoRide.Core
     {
         readonly Func<double, MountainRoadStation> sample;
         readonly double length;
+        readonly Func<double,int,double> offsetLimit;
         double lastX, lastZ;
         public double Station { get; private set; }
         public const double MaximumStepMetres = 8, MaximumOffsetMetres = 5.5;
 
         public RouteStationTracker(Func<double, MountainRoadStation> sample, double length,
-            double station, double x, double z)
+            double station, double x, double z, Func<double,int,double> offsetLimit=null)
         {
+            this.offsetLimit=offsetLimit;
             this.sample = sample ?? throw new ArgumentNullException(nameof(sample));
             if (!(length > 0 && length < double.PositiveInfinity))
                 throw new ArgumentOutOfRangeException(nameof(length));
@@ -103,7 +105,15 @@ namespace NihongoRide.Core
                 s=t; a=b;
             }
             // Fail closed on lost tracking; caller must not advance or reset the high-water mark.
-            if (!(best <= MaximumOffsetMetres*MaximumOffsetMetres)) return false;
+            double limit=MaximumOffsetMetres;
+            if(offsetLimit!=null)
+            {
+                var st=sample(bestStation);
+                double signed=(x-st.X)*Math.Cos(st.Heading)-(z-st.Z)*Math.Sin(st.Heading);
+                limit=offsetLimit(bestStation,signed<0?-1:1);
+                if(!(limit>=MaximumOffsetMetres&&limit<=11.5))return false;
+            }
+            if (!(best <= limit*limit)) return false;
             // At internal window edges an untracked jump must not creep forward over later ticks.
             if ((start>0 && bestStation<=start+1e-6) ||
                 (end<length && bestStation>=end-1e-6)) return false;
@@ -112,3 +122,4 @@ namespace NihongoRide.Core
         }
     }
 }
+
