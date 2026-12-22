@@ -51,3 +51,6 @@ User requires no abrupt elevation changes: road longitudinal profile and broad m
 
 ## Independent coherent elevation prototype
 CoherentElevationProfile uses globally indexed 640 m anchors and an injected deterministic horizontal anchor position provider. Natural height targets are conservatively clamped to 96–119 m; quintic height interpolation yields C2 joins, monotonic intervals, first 80 m flat, analytic maximum grade 1.875*23/560=0.07701. This prototype is not a terrain-fit solution: clipping can flatten broad areas and fixed anchors force zero grade. Do not integrate until bounds and fit are validated. Tests added, not run in Unity.
+
+## Alternative global elevation filter (experimental)
+SmoothedRouteElevation uses fixed global 32 m lattice and compact C2 kernel of radius 4096 m; normalized analytic derivatives and smooth initial flat blend. No forced zero grade at region boundaries or 96–119 m clipping. Target must be deterministic and within 12–208 m (natural noise amplitude bound). Broad filter may over-smooth terrain; grade/rate bounds including startup blend and performance must be validated before integration. No runtime use; direct evaluation costs about 256 target calls, so a bounded precomputed profile cache is required for Web. Previous prototype remains unchanged. Five focused tests added, not executed.
