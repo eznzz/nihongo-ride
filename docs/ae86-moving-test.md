@@ -1,0 +1,5 @@
+# AE86 moving integration
+
+After reported 6/6 AE86PowertrainTests pass, connect rear WheelCollider RPM (rad/s conversion) and averaged engine substep torque. Front steering speed-sensitive 32 to 8 degrees, provisional brake torque 1100/700 Nm per front/rear wheel. Smooth commands; brake overrides drive. Keyboard W/A/S/D or arrows and space supported when KeyboardInput enabled and BeginDrive called; automatic probe uses commands instead. Forward only. No cruise, reverse or gameplay scene changes.
+
+Pull, exit Play, open Nihongo Ride > Open AE86 moving test, Play for up to 20 simulation seconds. Probe settles 2 seconds, accelerates at 55% throttle to 25 km/h or timeout, brakes to stop. Requires peak >=20 km/h, final <=0.5 km/h, forward travel >5 m, lateral drift <1 m, at least three grounded wheels throughout and upright finish. Send Console report. This checks straight acceleration/braking only; steering, keyboard, slopes and Web performance remain unverified. No full regression required.
