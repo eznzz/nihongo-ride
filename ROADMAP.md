@@ -29,5 +29,9 @@ Deterministic straight-only turnout layouts, terrain-side scoring, swept footpri
 
 
 ## Indexed endless regions
-Bounded seeded region generator, disjoint world-space bands, exact portals, local reserved footprint checks, four-region LRU and long-ID spatial chunk selection implemented. Unity 10/100/1000 km mathematical diagnostics pending. Shared terrain, actual endless meshes and Web frame budgeting remain open. See [endless regions](docs/endless-regions.md).
+Bounded seeded region generator, disjoint world-space bands, exact portals, local reserved footprint checks, four-region LRU and long-ID spatial chunk selection implemented. User reported the preceding mathematical checks passed (individual endurance output not supplied). Shared terrain, actual endless meshes and Web frame budgeting remain open. See [endless regions](docs/endless-regions.md).
+
+
+## Shared mountain terrain
+Seeded world-space mountain height oracle, compact blended road constraints, shared normal halos, support underlay and actual tile/road collider probe implemented. Unity verification pending. Mixed LOD stitching, terrain residency/production indexed turnout planning and final atmosphere/visual acceptance remain open. See [world mountain terrain](docs/world-mountain-terrain.md).
 

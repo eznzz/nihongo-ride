@@ -1,0 +1,25 @@
+# Shared world-space mountain terrain — first geometry integration
+
+User reported the indexed endless route checks passed; detailed endurance output was not supplied. This is the next technical geometry gate, not the finished artwork or the required final Web menu visual acceptance.
+
+## Surface
+WorldMountainSurface generates one deterministic height field in logical double X/Z coordinates:
+- Seeded multi-scale C2 value noise, broad mountain masses and small hill variation. No separate random height per road section or per tile.
+- Nearby indexed road segments contribute compact smooth point kernels. The occupied width includes shoulders and an optional immutable turnout layout. The blended terrain considers nearby nonadjacent legs, not only the player's station. A near-road analytic projection refines the centerline position and supports the road plane with an intentional 0.12 m underlay. The 3 m apron and 3 m fade are provisional. A smooth dominance factor suppresses the nearest-branch override as two nonlocal constraints become equally close; the shared kernel blend avoids abrupt branch-height switching. This is a sampled approximation, not a proof of C2 everywhere or a final engineered cut/fill solution.
+- Strongly differing road heights may require steep cut/fill, retaining walls or constrained route/elevation selection. The slope is reported, not yet accepted as a production limit.
+- Region spatial index uses 32 m cells, 2 m sampled segments and compact 64 m road influence plus width. Four-index LRU by default. Per-sample candidate scratch is reused and segment tangents cached. No visited history retained. Synchronous index construction must be budgeted/prefetched for Web.
+- Layout provider can supply deterministic immutable indexed layouts. It must not depend recursively on the final terrain. Future variable turnout planning must query a separate road-only/pre-carved sampler; the probe uses the approved first left pocket and a reserved 6 m test pocket near its selected hairpin, not a finalized terrain-selected layout.
+
+## Tiles and physical support
+64 x 64 m tiles; diagnostic spacing 2 m, 33 x 33 points and 2,048 triangles per tile. The same world coordinates and one halo of neighboring samples generate exact shared equal-resolution boundary heights and normals; tile-local Unity mesh positions prepare for floating origin. Mixed-resolution stitching/skirts for terrain LOD (distinct from the road thickness skirt) remain unimplemented.
+- Terrain meshes extend underneath the road. The road visuals have side skirts extending from outer shoulders into the support terrain to avoid a floating sheet. Road collider remains the existing upper mesh. No artificial terrain collision on top of road is desired; probe measures actual upper-road/lower-terrain ray gap between .012 and .32 m.
+- An indexed switchback fixture is displayed over a 5 x 5 tile neighborhood (320 x 320 m, 27,225 vertices, 51,200 terrain triangles). 25 tiles generated one per frame in this diagnostic, with actual road mesh/colliders and a wide turnout. Checks ≥100 road support rays including wide-pocket rays, 1,320 same-resolution seam samples and 48 terrain coverage ray samples around the hairpin (16 directions x 3 radii, up to 120 m). Actual view occlusion/sky visibility and mixed LOD are not proven by radial coverage rays. Camera is diagnostic only, fog disabled.
+- A separate numerical model of two parallel straight legs 40 m apart with a 22 m elevation difference gave zero analytical underlay error and left/right midpoint slope approximately 0.90429/0.90417. Maximum sampled slope about 1.72 rise/run; confirms the need to profile and eventually engineer steep slopes rather than claiming all slopes drivable. This is independent JS modeling, not C#/Unity execution.
+
+## Local verification
+1. Fetch/pull main, let Unity compile.
+2. Run WorldMountainSurfaceTests (7 EditMode).
+3. Nihongo Ride > Open world mountain terrain test. Press Play; wait until 25 tiles build and all support checks complete; CPU timing is unmeasured and depends on Mac. Expected Console marker WORLD MOUNTAIN TERRAIN TEST PASSED. Send the full report. Exit Play afterwards.
+4. Then production indexed mesh/terrain streaming, tile residency and mixed LOD stitch checks, origin rebasing, terrain-based variable turnouts, retaining structures and tunnels. Distant ridge/coastal sea/vegetation and weather/material acceptance remain separate later gates. No Web FPS, heap/VRAM or visual acceptance claims.
+
+URP/Web only. No desktop work, external game assets, or new vehicle assets.
