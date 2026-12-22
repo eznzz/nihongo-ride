@@ -16,3 +16,6 @@ Dynamic Dawn is the only supported atmosphere. See [canonical specification](doc
 
 ## Mandatory visual acceptance gate before First Ride
 After all prerequisite implementation, integration and calibration, deliver a real browser Web URP build with the stationary AE86 in the live main-menu scene. See [visual acceptance](docs/visual-acceptance.md). Obtain user approval before progressing to public driving acceptance. This is not a concept render or an early placeholder demo.
+
+## Approved endless-road sequencing
+See [endless road architecture](docs/endless-road-architecture.md). After turnout calibration, prioritize curvature-based route extension, variable straight-section turnouts, bounded streaming, pooling/floating origin, endurance and Web profiling before large-scale scenery population. Existing visual acceptance gate remains mandatory.
