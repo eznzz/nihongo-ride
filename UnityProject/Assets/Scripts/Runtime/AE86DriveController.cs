@@ -11,6 +11,7 @@ namespace NihongoRide.Runtime
         private readonly AE86Powertrain engine = new AE86Powertrain();
         private float throttle, steer, brake, shaftOmega, wheelTorque;
         private bool driving;
+        public bool Driving => driving;
         public bool ProgressiveBraking { get; set; }
         private VehicleAsphaltGrip asphaltGrip;
         public bool KeyboardInput { get; set; }
@@ -34,6 +35,14 @@ namespace NihongoRide.Runtime
         {
             driving=false;
             if(chassis!=null) chassis.Park();
+        }
+        // Keep the calibrated torque/steering equations unchanged. Called only at a hard respawn.
+        public void ResetForRespawn()
+        {
+            StopDrive();
+            engine.Reset();
+            throttle=steer=brake=shaftOmega=wheelTorque=0;
+            ThrottleCommand=BrakeCommand=SteerCommand=0;
         }
         private void Update()
         {
@@ -81,3 +90,4 @@ namespace NihongoRide.Runtime
         private void OnDisable()=>StopDrive();
     }
 }
+

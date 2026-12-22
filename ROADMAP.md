@@ -4,7 +4,7 @@ F02: AE86 import, calibration, basic physics and keyboard controls.
 F03: finite 1–2 km mountain pass, roadside turnout, terrain, PBR asphalt and guardrails.
 - Seeded 1.68 km road geometry, lane/shoulder meshes and collider probe passed in Unity (240 rays; zero seam gap); EditMode result not separately reported. See [mountain road geometry](docs/mountain-road-geometry.md).
 - Near-road terrain strips and collider probe passed in Unity (410 rays; zero edge/seam gaps). See [mountain terrain](docs/mountain-terrain.md).
-- Integrated turnout widening and stationary AE86 probe implemented; Unity verification pending. See [mountain turnout](docs/mountain-turnout.md). Distant terrain, route following and infrastructure remain open.
+- Integrated turnout widening and stationary AE86 probe passed in Unity (187 rays and four grounded wheels). See [mountain turnout](docs/mountain-turnout.md). Distant terrain, route following and infrastructure remain open.
 F04: minimal live-world menu, camera blend, audio and first browser ride.
 F05: improve road, vegetation, infrastructure and vistas.
 F06: endless streaming, atmosphere, additional cars and traffic.
@@ -19,3 +19,7 @@ After all prerequisite implementation, integration and calibration, deliver a re
 
 ## Approved endless-road sequencing
 See [endless road architecture](docs/endless-road-architecture.md). After turnout calibration, prioritize curvature-based route extension, variable straight-section turnouts, bounded streaming, pooling/floating origin, endurance and Web profiling before large-scale scenery population. Existing visual acceptance gate remains mandatory.
+
+## Limited backtracking
+Approved 1000 m retreat from maximum route progress, hard forward respawn, spatial road residency. Finite diagnostic implementation and targeted tests added; Unity execution pending. See [limited retreat](docs/limited-retreat.md).
+
