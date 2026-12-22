@@ -9,7 +9,7 @@ namespace NihongoRide.Runtime
     {
         private VehicleChassis chassis;
         private readonly AE86Powertrain engine = new AE86Powertrain();
-        private float throttle, steer, brake;
+        private float throttle, steer, brake, shaftOmega, wheelTorque;
         private bool driving;
         public bool KeyboardInput { get; set; }
         public float ThrottleCommand { get; set; }
@@ -24,7 +24,7 @@ namespace NihongoRide.Runtime
         public void BeginDrive()
         {
             if (chassis == null || !chassis.isActiveAndEnabled) return;
-            engine.Reset(); throttle=steer=brake=0;
+            engine.Reset(); throttle=steer=brake=shaftOmega=wheelTorque=0;
             chassis.ReleaseParkingBrake(); driving=!chassis.Parked;
         }
         public void StopDrive()
@@ -54,17 +54,24 @@ namespace NihongoRide.Runtime
             var left=chassis.GetWheelCollider(2);
             var right=chassis.GetWheelCollider(3);
             int steps=Mathf.Max(1,Mathf.CeilToInt(dt/.008333333f));
+            // Reject transient wheel-speed reversals and bound slip feedback using chassis speed.
+            float radius=(left.radius+right.radius)*.5f;
+            float rollingOmega=Mathf.Max(0,Vector3.Dot(chassis.Body.linearVelocity,transform.forward)/radius);
+            float measured=Mathf.Max(0,(left.rpm+right.rpm)*Mathf.PI/60);
+            measured=Mathf.Clamp(measured,Mathf.Max(0,rollingOmega*.8f-1),rollingOmega*1.2f+1);
+            shaftOmega=Mathf.Lerp(shaftOmega,measured,1-Mathf.Exp(-dt/.08f));
             double l=0,r=0;
             for(int i=0;i<steps;i++)
             {
-                var t=engine.Step((double)dt/steps,throttle,left.rpm*Mathf.PI/30,right.rpm*Mathf.PI/30,brake>.02f);
+                var t=engine.Step((double)dt/steps,throttle,shaftOmega,shaftOmega,brake>.02f);
                 l+=t.left; r+=t.right;
             }
+            wheelTorque=brake>.02f?0:Mathf.MoveTowards(wheelTorque,(float)((l+r)/(2*steps)),1800*dt);
             for(int i=0;i<4;i++)
             {
                 var w=chassis.GetWheelCollider(i);
                 w.steerAngle=i<2?steer*maxAngle:0;
-                w.motorTorque=i<2?0:(float)((i==2?l:r)/steps);
+                w.motorTorque=i<2?0:wheelTorque;
                 w.brakeTorque=brake*(i<2?1100:700);
             }
         }

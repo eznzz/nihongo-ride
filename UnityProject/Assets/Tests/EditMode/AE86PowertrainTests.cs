@@ -18,6 +18,18 @@ namespace NihongoRide.Tests
         { var p=new AE86Powertrain(); for(int i=0;i<120;i++) p.Step(1.0/120,1,0,0); var t=p.Step(1.0/120,1,0,0,true); Assert.That(t.left,Is.Zero); Assert.That(t.right,Is.Zero); }
         [Test] public void ResetRestoresInitialState()
         { var p=new AE86Powertrain(); for(int i=0;i<120;i++) p.Step(1.0/120,1,0,0); p.Reset(); Assert.That(p.Rpm,Is.EqualTo(900)); Assert.That(p.Gear,Is.EqualTo(1)); Assert.That(p.Clutch,Is.Zero); }
+        [Test] public void CouplingCannotExceedEngineTorqueEnvelope()
+        {
+            var p=new AE86Powertrain();
+            for(int i=0;i<1200;i++)
+            {
+                double rpm=p.Rpm;
+                var torque=p.Step(1.0/120,.55,i%2==0?0:80,i%2==0?0:80);
+                double ratio=AE86Powertrain.Ratio(p.Gear)*AE86Powertrain.FinalDrive*.9/2;
+                Assert.That(torque.left,Is.LessThanOrEqualTo(AE86Powertrain.EngineTorque(rpm)*ratio+1e-8));
+                Assert.That(torque.left,Is.GreaterThanOrEqualTo(-(12+.018*rpm*2*System.Math.PI/60)*ratio-1e-8));
+            }
+        }
         [Test] public void InvalidStepRejected()
         { Assert.Throws<System.ArgumentOutOfRangeException>(()=>new AE86Powertrain().Step(0,1,0,0)); }
     }

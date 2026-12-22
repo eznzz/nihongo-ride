@@ -52,7 +52,11 @@ namespace NihongoRide.Core
             double combustion=throttle*EngineTorque(Rpm)*Clamp((Redline-Rpm)/180,0,1)*(shiftTime>0?.12:1);
             double idle=Clamp((900-Rpm)*.4,0,90), drag=12+.018*omega;
             if (shiftTime>0) omega+=(Clamp(shaft*ratio,900*2*Math.PI/60,(Redline-200)*2*Math.PI/60)-omega)*(1-Math.Exp(-18*dt));
-            double clutchTorque=shiftTime>0 || disengage ? 0 : Clamp((omega-shaft*ratio)*2.5,-420,420)*Clutch;
+            // Bounded quasi-implicit clutch coupling for externally integrated wheels.
+            double gain=2.5*Clutch;
+            double freeOmega=omega+(combustion+idle-drag)*dt/Inertia;
+            double coupled=gain*(freeOmega-shaft*ratio)/(1+gain*dt/Inertia);
+            double clutchTorque=shiftTime>0 || disengage ? 0 : Clamp(coupled,-(12+.018*omega),EngineTorque(Rpm))*Clutch;
             Rpm=Clamp((omega+(combustion+idle-drag-clutchTorque)*dt/Inertia)*60/(2*Math.PI),850,Redline);
             double total=clutchTorque*ratio*.9;
             // Open differential baseline: no artificial cross-axle torque at zero drive.
