@@ -17,6 +17,8 @@ namespace NihongoRide.Runtime
         public float SteerCommand { get; set; }
         public double Rpm => engine.Rpm;
         public int Gear => engine.Gear;
+        public double Clutch => engine.Clutch;
+        public float AppliedThrottle => throttle;
         public float SpeedKph => chassis.Body.linearVelocity.magnitude * 3.6f;
         private void Start() { chassis = GetComponent<VehicleChassis>(); }
         public void BeginDrive()
