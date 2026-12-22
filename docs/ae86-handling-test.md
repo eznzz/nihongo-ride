@@ -17,3 +17,7 @@ The builder creates a separate local scene in Assets/FirstRide/AE86HandlingTest.
 These are initial engineering gates for a relaxed cruise, not measured vehicle specifications or validation of real-car dynamics. Do not adjust thresholds just to pass; inspect failed phase, shift events, wheel slip, torque and contact telemetry first. Multi-substep WheelHit.force is intentionally not an acceptance criterion.
 
 The new scene and probe require local editor execution; no Unity execution or browser result is claimed here. After passing, proceed to grade/camber and variable-wetness traction tests before atmosphere/road integration.
+
+## Reported local execution — 2026-12-22
+
+User's Unity Console reported **AE86 HANDLING TEST PASSED** at 25.96 simulation seconds. Peak/final speed 55.11/0.00 km/h, gear 3, 2 upshifts and no acceleration downshifts, 0.006 m straight drift, left/right yaw -48.16/+48.33 degrees, turning speed 23.88–25.35 km/h, 4/4 grounded wheels, max tilt 0.91 degrees, max heading/velocity angle 1.81 degrees, parking held with 0.000 m drift. Early samples show launch slip up to 0.825; a full-brake sample shows rear forward slip -0.971. These observations motivate separate wet-road traction and brake-lock diagnostics, not a change to the accepted dry baseline.
