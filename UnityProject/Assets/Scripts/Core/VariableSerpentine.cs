@@ -22,7 +22,7 @@ namespace NihongoRide.Core
                 if(i==turns-1||r.NextDouble()<.8)
                     elements.Add(SerpentineElement.Straight(20+230*r.NextDouble()));
             }
-            return new SerpentineRoute(elements);
+            return new SerpentineRoute(elements,new SerpentineElevation(seed));
         }
     }
 }

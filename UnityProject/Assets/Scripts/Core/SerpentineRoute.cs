@@ -7,38 +7,48 @@ namespace NihongoRide.Core
     {
         readonly SerpentineElement[] elements;
         readonly double[] starts, headings, xs, zs;
+        readonly double[][] cacheX, cacheZ;
+        readonly double[] steps;
+        readonly SerpentineElevation elevation;
         public double Length => starts[elements.Length];
         public int Count => elements.Length;
         public SerpentineElement Element(int index)=>elements[index];
         public double Start(int index)=>starts[index];
-        public SerpentineRoute(IEnumerable<SerpentineElement> source)
+        public SerpentineRoute(IEnumerable<SerpentineElement> source, SerpentineElevation elevation=null)
         {
+            this.elevation=elevation;
             elements=new List<SerpentineElement>(source).ToArray();
             if(elements.Length==0) throw new ArgumentException("Empty route");
             starts=new double[elements.Length+1]; headings=new double[starts.Length];
             xs=new double[starts.Length]; zs=new double[starts.Length];
+            cacheX=new double[elements.Length][]; cacheZ=new double[elements.Length][]; steps=new double[elements.Length];
             for(int i=0;i<elements.Length;i++)
             {
                 var e=elements[i];
                 if(!(e.Length>0)) throw new ArgumentException("Invalid element");
                 starts[i+1]=starts[i]+e.Length;
                 headings[i+1]=headings[i]+e.TurnAngle;
-                var p=Integrate(i,e.Length);
-                xs[i+1]=p.x; zs[i+1]=p.z;
+                int count=checked((int)Math.Ceiling(e.Length/.25));
+                double step=steps[i]=e.Length/count;
+                var cx=cacheX[i]=new double[count+1]; var cz=cacheZ[i]=new double[count+1];
+                cx[0]=xs[i]; cz[0]=zs[i];
+                for(int j=0;j<count;j++)
+                {
+                    double heading=headings[i]+e.Sample((j+.5)*step).heading;
+                    cx[j+1]=cx[j]+Math.Sin(heading)*step;
+                    cz[j+1]=cz[j]+Math.Cos(heading)*step;
+                }
+                xs[i+1]=cx[count]; zs[i+1]=cz[count];
             }
         }
         (double x,double z) Integrate(int i,double distance)
         {
-            double x=xs[i],z=zs[i];
-            int count=(int)Math.Ceiling(distance/.25);
-            if(count==0)return(x,z);
-            double step=distance/count;
-            for(int j=0;j<count;j++)
-            {
-                double h=headings[i]+elements[i].Sample((j+.5)*step).heading;
-                x+=Math.Sin(h)*step; z+=Math.Cos(h)*step;
-            }
-            return(x,z);
+            double step=steps[i];
+            int j=Math.Min((int)(distance/step),cacheX[i].Length-1);
+            double rest=distance-j*step;
+            if(j==cacheX[i].Length-1) return(cacheX[i][j],cacheZ[i][j]);
+            double heading=headings[i]+elements[i].Sample(j*step+rest*.5).heading;
+            return(cacheX[i][j]+Math.Sin(heading)*rest,cacheZ[i][j]+Math.Cos(heading)*rest);
         }
         public MountainRoadStation Sample(double s)
         {
@@ -48,7 +58,8 @@ namespace NihongoRide.Core
             i=Math.Min(i,elements.Length-1);
             double d=Math.Min(elements[i].Length,s-starts[i]);
             var p=Integrate(i,d); var a=elements[i].Sample(d);
-            return new MountainRoadStation(s,p.x,0,p.z,headings[i]+a.heading,a.curvature,0,-.04*a.curvature/(1.0/15));
+            var vertical=elevation==null?(height:0.0,grade:0.0):elevation.Sample(s);
+            return new MountainRoadStation(s,p.x,vertical.height,p.z,headings[i]+a.heading,a.curvature,vertical.grade,-.04*a.curvature/(1.0/15));
         }
         public static SerpentineRoute Reference(int seed)
         {
