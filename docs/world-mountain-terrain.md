@@ -26,3 +26,6 @@ URP/Web only. No desktop work, external game assets, or new vehicle assets.
 
 ## Natural slope calibration, stage 1
 TerrainSlopePolicy tests reported successful. NaturalHeight now scales noise wavelengths uniformly by the analytic worst-case gradient bound (sqrt(2)*3.75*sum(amplitude/wavelength)), preserving amplitudes and guaranteeing the uncarved natural field slope <=45 degrees. This changes the seeded landscape appearance, not the road route. The road-conditioned blend is unchanged and may still exceed local slope limits; no retaining walls generated. Run NaturalMountainSlopeTests (4), WorldMountainSurfaceTests (7), and the world mountain terrain probe because the final heightfield consumes NaturalHeight. Record peak slope; do not treat it as a 45-degree acceptance gate yet.
+
+## Adaptive transition experiment
+Stage 1 user probe passed, slope 3.523, unchanged seam/support metrics. Stage 2 expands support fade from 3 to 3–40 m using natural height difference at projected station, with quintic coverage. Existing branch dominance remains active; wider candidate search may increase CPU cost and change branch interactions. This is not a guaranteed slope limiter, and walls are not generated. Run TerrainTransitionTests (4), WorldMountainSurfaceTests and world mountain terrain probe; compare slope, support and seams. Reject if geometry regresses.

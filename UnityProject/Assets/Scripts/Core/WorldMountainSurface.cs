@@ -10,6 +10,7 @@ namespace NihongoRide.Core
         public const double Influence=64, UnderlayDepth=.12, SupportApron=3;
         const double Cell=32, IndexRadius=Influence+EndlessRegion.ReserveHalfWidth+2;
         const double LocalBranchMetres=24;
+        const double CandidateReach=SupportApron+TerrainTransition.MaxWidth+2;
         readonly int seed,capacity;
         readonly EndlessSerpentine road;
         readonly Func<EndlessRegion,TurnoutLayout> layouts;
@@ -149,12 +150,12 @@ namespace NihongoRide.Core
                 double vx=segment.Vx,vz=segment.Vz;
                 double t=Clamp((dx*vx+dz*vz)*segment.InvN,0,1);
                 double ex=dx-t*vx,ez=dz-t*vz,dist2=ex*ex+ez*ez;
-                const double candidateRadius=EndlessRegion.ReserveHalfWidth+12;
+                const double candidateRadius=EndlessRegion.ReserveHalfWidth+CandidateReach;
                 if(dist2>candidateRadius*candidateRadius)continue;
                 double signed=ex*vz-ez*vx;
                 double half=signed<0?Lerp(segment.LeftA,segment.LeftB,t):Lerp(segment.RightA,segment.RightB,t);
                 double gap=Math.Max(0,Math.Sqrt(dist2)-half);
-                if(gap<=12) scratch.Add(new Candidate{Segment=segment,Station=Lerp(a.Distance,b.Distance,t),
+                if(gap<=CandidateReach) scratch.Add(new Candidate{Segment=segment,Station=Lerp(a.Distance,b.Distance,t),
                     Outside=gap,DistanceSquared=dist2});
             }
         }
@@ -197,7 +198,7 @@ namespace NihongoRide.Core
             Candidate best=scratch[0];
             for(int i=1;i<scratch.Count;i++)if(Better(scratch[i],best))best=scratch[i];
             var support=Support(best,x,z);
-            if(support.outside>=SupportApron+3)return blended;
+            if(support.outside>=SupportApron+TerrainTransition.MaxWidth)return blended;
             double other=double.PositiveInfinity;
             foreach(var c in scratch)
                 if(Math.Abs(c.Station-best.Station)>LocalBranchMetres)other=Math.Min(other,c.Outside);
@@ -205,7 +206,11 @@ namespace NihongoRide.Core
             // constraints become equally close. The smooth kernel blend remains
             // continuous there, rather than snapping to one of the two heights.
             double dominance=Smooth((other-best.Outside)/1.5);
-            double coverage=1-Smooth((support.outside-SupportApron)/3);
+            // Sample the reference height at the road station, not the query
+            // point, so the transition width does not shrink as we move away.
+            var anchor=best.Segment.Owner.Region.Sample(Clamp(best.Station-best.Segment.Owner.Region.StartStation,0,EndlessRegion.StationLength));
+            double width=TerrainTransition.Width(NaturalHeight(anchor.X,anchor.Z)-anchor.Y);
+            double coverage=TerrainTransition.Coverage(support.outside,SupportApron,width);
             return Lerp(blended,support.height,coverage*dominance);
         }
     }
