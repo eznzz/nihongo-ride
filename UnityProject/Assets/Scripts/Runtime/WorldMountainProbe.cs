@@ -282,6 +282,44 @@ namespace NihongoRide.Runtime
                     $"x={p.x:F2} z={p.z:F2} y={p.y:F3} natural={surface.NaturalHeight(p.x,p.z):F3} rise/run={p.slope:F3} deg={Math.Atan(p.slope)*180/Math.PI:F2} gx={p.gx:F3} gz={p.gz:F3} edgeGapApprox={gap:F2} region={regionId} station={station:F1} roadY={roadY:F3} elementTurnDeg={angle:F1}"));
             }
             Debug.Log(report.ToString(),this);
+            ReportHairpinBranches();
+        }
+        void ReportHairpinBranches()
+        {
+            var report=new System.Text.StringBuilder("WORLD MOUNTAIN HAIRPIN BRANCHES (editor only)\n");
+            var r=road.GetRegion(targetIndex);
+            var layout=Layout(r);
+            int pairs=0,eligible=0;
+            for(int e=1;e<r.LocalRoute.Count-1;e++)
+            {
+                double angle=Math.Abs(r.LocalRoute.Element(e).TurnAngle)*180/Math.PI;
+                if(angle<150)continue;
+                double start=r.LocalRoute.Start(e),end=start+r.LocalRoute.Element(e).Length;
+                double best=double.PositiveInfinity,bestA=0,bestB=0,bestDy=0;
+                int localPairs=0,localEligible=0;
+                // Only immediate incoming/outgoing elements of this hairpin.
+                for(double a=start-1;a>=r.LocalRoute.Start(e-1)&&a>=start-150;a-=1)
+                for(double b=end+1;b<=end+r.LocalRoute.Element(e+1).Length&&b<=end+150;b+=1)
+                {
+                    var sa=r.Sample(a);var sb=r.Sample(b);
+                    double dx=sb.X-sa.X,dz=sb.Z-sa.Z;
+                    if(dx*dx+dz*dz>36*36)continue;
+                    if(Math.Cos(sa.Heading-sb.Heading)>-.8)continue;
+                    double oa=dx*Math.Cos(sa.Heading)-dz*Math.Sin(sa.Heading);
+                    double ob=-dx*Math.Cos(sb.Heading)+dz*Math.Sin(sb.Heading);
+                    double wa=layout==null?4.25:layout.ShoulderEdge(a,oa<0?-1:1);
+                    double wb=layout==null?4.25:layout.ShoulderEdge(b,ob<0?-1:1);
+                    var pa=sa.Point(oa<0?-wa:wa);var pb=sb.Point(ob<0?-wb:wb);
+                    double ex=pa.x-pb.x,ez=pa.z-pb.z;
+                    double gap=Math.Sqrt(ex*ex+ez*ez),dy=pb.y-pa.y;
+                    if(gap<best){best=gap;bestA=a;bestB=b;bestDy=dy;}
+                    if(gap<=15){localPairs++;if(gap>0&&TerrainSlopePolicy.AllowsWall(true,Math.Min(180,angle),gap,dy))localEligible++;}
+                }
+                pairs+=localPairs;eligible+=localEligible;
+                report.AppendLine(FormattableString.Invariant($"region={r.Index} hairpinElement={e} turnDeg={angle:F2} minSampledEdgeGap={best:F3} localA={bestA:F1} localB={bestB:F1} edgeHeightDelta={bestDy:F3} closePairs={localPairs} policyCandidatePairs={localEligible}"));
+            }
+            report.AppendLine($"Total close sampled pairs={pairs}; preliminary wall candidates={eligible}. No wall authorization or geometry change.");
+            Debug.Log(report.ToString(),this);
         }
         void OnDrawGizmos()
         {
