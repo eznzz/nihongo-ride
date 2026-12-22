@@ -71,13 +71,21 @@ namespace NihongoRide.Core
             return Lerp(Lerp(Hash(a,b,salt),Hash(a+1,b,salt),t),
                 Lerp(Hash(a,b+1,salt),Hash(a+1,b+1,salt),t),q);
         }
+        public static readonly double NaturalWavelengthScale =
+            Math.Max(1, Math.Sqrt(2)*3.75*(62.0/240+25.0/88+8.0/30+2.5/12)/
+                Math.Tan(TerrainSlopePolicy.LimitDegrees(80)*Math.PI/180));
         public double NaturalHeight(double x,double z)
         {
             Validate(x,z);
             // Broad mountain masses plus medium and small landform variation.
             // Coastline, distant ocean and art-directed ridgelines are later layers.
-            return 110+62*Noise(x,z,240,0x231UL)+25*Noise(x,z,88,0x82UL)+
-                8*Noise(x,z,30,0x512UL)+2.5*Noise(x,z,12,0x31UL);
+            // Quintic value noise has |partial derivative| <= 3.75/scale.
+            // Sum the worst-case gradient norms, not individual slope angles.
+            // Increase wavelengths uniformly to retain mountain height variation.
+            return 110+62*Noise(x,z,240*NaturalWavelengthScale,0x231UL)+
+                25*Noise(x,z,88*NaturalWavelengthScale,0x82UL)+
+                8*Noise(x,z,30*NaturalWavelengthScale,0x512UL)+
+                2.5*Noise(x,z,12*NaturalWavelengthScale,0x31UL);
         }
 
         Index GetIndex(long id)

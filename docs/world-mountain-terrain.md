@@ -23,3 +23,6 @@ WorldMountainSurface generates one deterministic height field in logical double 
 4. Then production indexed mesh/terrain streaming, tile residency and mixed LOD stitch checks, origin rebasing, terrain-based variable turnouts, retaining structures and tunnels. Distant ridge/coastal sea/vegetation and weather/material acceptance remain separate later gates. No Web FPS, heap/VRAM or visual acceptance claims.
 
 URP/Web only. No desktop work, external game assets, or new vehicle assets.
+
+## Natural slope calibration, stage 1
+TerrainSlopePolicy tests reported successful. NaturalHeight now scales noise wavelengths uniformly by the analytic worst-case gradient bound (sqrt(2)*3.75*sum(amplitude/wavelength)), preserving amplitudes and guaranteeing the uncarved natural field slope <=45 degrees. This changes the seeded landscape appearance, not the road route. The road-conditioned blend is unchanged and may still exceed local slope limits; no retaining walls generated. Run NaturalMountainSlopeTests (4), WorldMountainSurfaceTests (7), and the world mountain terrain probe because the final heightfield consumes NaturalHeight. Record peak slope; do not treat it as a 45-degree acceptance gate yet.
