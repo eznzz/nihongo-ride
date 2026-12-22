@@ -1,0 +1,2 @@
+# Combined diagnostic recovery
+First trial passed, second failed speed error 7.02 km/h against 5 km/h limit. Contacts 4, tilt <=0.72 degrees, both steering directions and full wetness range achieved. Increase positive speed-error gain from 0.45 to 1.15; negative-error gain, grade feedforward, brakes and gates unchanged. Candidate calibration, not a confirmed root cause of transient torque loss. Run AdaptiveCruiseTests, combined test and directly affected terrain cruise test. Unity execution pending.

@@ -19,6 +19,12 @@ namespace NihongoRide.Tests
             Assert.That(c.throttle,Is.GreaterThan(AdaptiveCruise.Command(25,25,0,0).throttle));
             Assert.That(c.brake,Is.Zero);
         }
+        [Test] public void RecoversSpeedOnDownhill()
+        {
+            var c=AdaptiveCruise.Command(21.27,28.23,-.028,.487);
+            Assert.That(c.throttle,Is.GreaterThan(.7));
+            Assert.That(c.brake,Is.Zero);
+        }
         [Test] public void OverspeedCommandsBrake()
         {
             var c=AdaptiveCruise.Command(35,25,0,0);

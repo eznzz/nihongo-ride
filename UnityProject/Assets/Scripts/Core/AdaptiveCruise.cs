@@ -25,7 +25,9 @@ namespace NihongoRide.Core
         {
             double error=Clamp(targetKph,0,55)-Clamp(speedKph,0,300);
             double slope=Clamp(grade,-.15,.15);
-            double acceleration=Clamp(.45*error/3.6+9.81*slope/Math.Sqrt(1+slope*slope)+.12,-4,2);
+            // Stronger recovery below target; preserve the accepted overspeed response.
+            double gain=error>0?1.15:.45;
+            double acceleration=Clamp(gain*error/3.6+9.81*slope/Math.Sqrt(1+slope*slope)+.12,-4,2);
             if(acceleration>=0)
                 return (Clamp(acceleration/2.5,0,1),0);
             // Invert the squared pedal response; nominal mass and calibrated tyre radius.
