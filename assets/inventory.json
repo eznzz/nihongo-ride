@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "34d86c1a0653219a848da4b5d5af4b4a326eae99",
+  "assets": [
+    {
+      "path": "assets/env/JP_Building_01.blend",
+      "bytes": 22101839,
+      "sha": "cc8c3af0d2f2208187627ffbc7570e7c93ecef5c",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/JP_Building_02.blend",
+      "bytes": 20102495,
+      "sha": "736fee472498acdaa1308a735e638d27a8be519d",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/PSX Japanese Apartment/PSX Japanese Apartment.fbx",
+      "bytes": 58044,
+      "sha": "832635ea7d708cacfc4221bbda2b73fdb201b456",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/PSX Japanese Apartment/Texture.jpg",
+      "bytes": 52887,
+      "sha": "0fb7a3a4528c136a474991746526105f26247323",
+      "role": "texture"
+    },
+    {
+      "path": "assets/env/PSX Japanese Apartment/Texture.png",
+      "bytes": 1955142,
+      "sha": "fba255ca646fef8fb2f2e2310f3409a79d6e6b01",
+      "role": "texture"
+    },
+    {
+      "path": "assets/env/PSX Japanese Apartment/TextureAC.jpg",
+      "bytes": 196758,
+      "sha": "4d26ee661be7e1b01235fd8bc79ae9db16ac6098",
+      "role": "texture"
+    },
+    {
+      "path": "assets/env/PSX Japanese House/AC Texture.jpg",
+      "bytes": 196758,
+      "sha": "4d26ee661be7e1b01235fd8bc79ae9db16ac6098",
+      "role": "texture"
+    },
+    {
+      "path": "assets/env/PSX Japanese House/HouseTexture.jpg",
+      "bytes": 344860,
+      "sha": "3bdf5f74305615a88056fcc090a5475ff8b43fa4",
+      "role": "texture"
+    },
+    {
+      "path": "assets/env/PSX Japanese House/PSX Japanese House.fbx",
+      "bytes": 44732,
+      "sha": "cd37f9690468593f6197d4b46fe50886378fc6d8",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/PSX Japanese Warehouse/PSX Japanese Warehouse.fbx",
+      "bytes": 43452,
+      "sha": "995818518c8e388a43d14ec82896217ca36f82a7",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/PSX Japanese Warehouse/Props Texture.jpg",
+      "bytes": 19707,
+      "sha": "d7ad4d9a2a1f882c8a7840abd2951cd8946fc2ee",
+      "role": "texture"
+    },
+    {
+      "path": "assets/env/PSX Japanese Warehouse/Warehouse TextureV2.png",
+      "bytes": 387576,
+      "sha": "e6f315eef549814816a46164c1e81c8e9260e792",
+      "role": "texture"
+    },
+    {
+      "path": "assets/env/SIMPLE NIPON CASTLE PS1.glb",
+      "bytes": 3239788,
+      "sha": "a4a18f637a88f756a1732154ff0219260424182a",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/grass_green.glb",
+      "bytes": 481168,
+      "sha": "128f0fd64393b26c9068d894285d6b2645c2fbf9",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/japanese_ash_tree.glb",
+      "bytes": 1998900,
+      "sha": "2f0ea3f21f7a9c8208a836c384d20817f9149f17",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/japanese_lantern.glb",
+      "bytes": 1750536,
+      "sha": "14a53d3527c857e7729de32b286982560ff374a5",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/japanese_road_signs_28_road_signs_and_more.glb",
+      "bytes": 25853220,
+      "sha": "a5e9471a9b399227609568243f8a454bd6b966a5",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/japanese_traffic_light.glb",
+      "bytes": 3456188,
+      "sha": "2bb58a2a5dcf56b3575c8aed1da89d5de4136f86",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/japenese_walkway.glb",
+      "bytes": 256840,
+      "sha": "fc0d1a64519d57bb3cdc39a69a848b55f7c54c13",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/low_polly_japanese_maple_tree.glb",
+      "bytes": 905900,
+      "sha": "1479abee5aed6e681ee314df3c9bd831a0a8ee05",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/sakura_tree_01_-_low_poly_model.glb",
+      "bytes": 2291004,
+      "sha": "1ab6866a54867614de4056ca9ab65c548a789190",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/tree_low_poly_lowpoly.glb",
+      "bytes": 173352,
+      "sha": "f643a1a02e92610de3ae56a7708026eebb303ce4",
+      "role": "environment"
+    },
+    {
+      "path": "assets/env/vending_machine2k_retro-futuristic.glb",
+      "bytes": 5757776,
+      "sha": "dfeb14cdd2adfead353a9c4e8b9d4e9dda340448",
+      "role": "environment"
+    },
+    {
+      "path": "assets/vehicles/1983_toyota_sprinter_trueno_gt-apex_ae86.glb",
+      "bytes": 6438708,
+      "sha": "8b1a854f87e69b13e9fed95e8020f7c218868101",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/1990_nissan_silvia_ks_diamond_selection_s13.glb",
+      "bytes": 9757680,
+      "sha": "59839f04f767b72af1ab7475659af1b75cdc8b2e",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/1992_honda_nsx-r.glb",
+      "bytes": 10924232,
+      "sha": "1edda604b28e80a679534c73e9e4789781bdd0d0",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/1994_toyota_supra_turbo.glb",
+      "bytes": 14919568,
+      "sha": "fa0444b7add4c5ef05dda3d576d98e91470dd3ab",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/1997_nissan_skyline_gt-r_v-spec_r33.glb",
+      "bytes": 4817344,
+      "sha": "30a7a7886f17d425c64054ab1d98840d528a53cb",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/2002_honda_nsx-r.glb",
+      "bytes": 2941816,
+      "sha": "6b481f585c075944cf24f63f22b22dfd60ed950e",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/2002_nissan_skyline_gt-r_v-spec_ii_nur_r34.glb",
+      "bytes": 13976776,
+      "sha": "5287ab83fc12b6c104cce58036439cdb4b90fb63",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/2006_mitsubishi_lancer_evolution_ix_mr.glb",
+      "bytes": 5172896,
+      "sha": "7431c1c9fed3a337608353d1a3daf8266f8d9cb9",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/2006_nissan_350z.glb",
+      "bytes": 1817760,
+      "sha": "670405ef5e24759c6d9e4d227cf4730cd5081c16",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/2009_alfa_romeo_brera_italia_independent.glb",
+      "bytes": 8973284,
+      "sha": "f41adb365837ae55ab98f8171ed70c0b05d433b8",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/2009_honda_s2000_gt.glb",
+      "bytes": 2891196,
+      "sha": "8237e3195fd83c1277eadab95fd6401a3dbcbbba",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/2014_abarth_500.glb",
+      "bytes": 6716832,
+      "sha": "8528ce37df767df387ae6ad5ef1d8da229dfddfe",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/2018_nissan_gt-r_nismo.glb",
+      "bytes": 2848976,
+      "sha": "e2b9dd9802c24b737f0d5c60ebda401c99607e8c",
+      "role": "player"
+    },
+    {
+      "path": "assets/vehicles/traffic-2001_toyota_corolla_runx.glb",
+      "bytes": 4405716,
+      "sha": "af037ba02df693967f1e36e2fd00b0f1f906afe8",
+      "role": "traffic"
+    },
+    {
+      "path": "assets/vehicles/traffic-2003_toyota_alphard_g_mz.glb",
+      "bytes": 6056428,
+      "sha": "6dbd20d79cfd1e6c6526fa399ce11edfa40d849a",
+      "role": "traffic"
+    },
+    {
+      "path": "assets/vehicles/traffic-2005_toyota_townace_gl.glb",
+      "bytes": 2388616,
+      "sha": "0b01b2a1de569a0852995e22b22842203dd53589",
+      "role": "traffic"
+    }
+  ]
+}

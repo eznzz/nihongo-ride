@@ -1,0 +1,15 @@
+# Web-first roadmap
+F01: Unity URP editor project and Web build baseline; single-scene ride lifecycle.
+F02: AE86 import, calibration, basic physics and keyboard controls.
+F03: finite 1–2 km mountain pass, roadside turnout, terrain, PBR asphalt and guardrails.
+F04: minimal live-world menu, camera blend, audio and first browser ride.
+F05: improve road, vegetation, infrastructure and vistas.
+F06: endless streaming, atmosphere, additional cars and traffic.
+F07: optimized Web Alpha.
+Desktop deferred. Test only affected modules except milestone integration.
+
+## Approved atmosphere
+Dynamic Dawn is the only supported atmosphere. See [canonical specification](docs/dynamic-dawn.md). It supersedes any fixed lighting or full day-cycle proposals above.
+
+## Mandatory visual acceptance gate before First Ride
+After all prerequisite implementation, integration and calibration, deliver a real browser Web URP build with the stationary AE86 in the live main-menu scene. See [visual acceptance](docs/visual-acceptance.md). Obtain user approval before progressing to public driving acceptance. This is not a concept render or an early placeholder demo.
