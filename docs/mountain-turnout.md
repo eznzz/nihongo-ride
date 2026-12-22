@@ -17,3 +17,6 @@ Independent numerical check using float32 station widths: zero sampled join X ga
 5. Exit Play. Geometry and parked car generated temporarily; do not commit generated test scene or source model changes just for this diagnostic.
 
 Next: route projection/driving integration and wider mountain landscape, roadside details, atmosphere/materials, then Web visual acceptance. No claim of browser performance.
+
+## Approved generation direction
+The initial 3.2 m turnout is a fixed calibration fixture, not a universal template. Production turnouts must vary in width, length and taper geometry, with irregular spacing and terrain-dependent placement. Place only on straight road intervals, including both tapers; reject curved intervals and unsuitable terrain. Preserve travel-lane width, continuous shoulder/terrain joins and safe vehicle clearance. Provisional design ranges: additional paved width 2.8–6 m, full-width length 12–50 m; asymmetric smooth tapers allowed. These are artistic parameters, not Japanese engineering standards. The initial menu turnout remains on the left. Implement seeded variable profiles and targeted geometry tests after the fixed fixture is validated.
