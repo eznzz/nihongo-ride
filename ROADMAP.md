@@ -3,7 +3,8 @@ F01: Unity URP editor project and Web build baseline; single-scene ride lifecycl
 F02: AE86 import, calibration, basic physics and keyboard controls.
 F03: finite 1–2 km mountain pass, roadside turnout, terrain, PBR asphalt and guardrails.
 - Seeded 1.68 km road geometry, lane/shoulder meshes and collider probe passed in Unity (240 rays; zero seam gap); EditMode result not separately reported. See [mountain road geometry](docs/mountain-road-geometry.md).
-- Near-road terrain strips and collider probe implemented, Unity verification pending. See [mountain terrain](docs/mountain-terrain.md). Distant terrain, turnout, route following and infrastructure remain open.
+- Near-road terrain strips and collider probe passed in Unity (410 rays; zero edge/seam gaps). See [mountain terrain](docs/mountain-terrain.md).
+- Integrated turnout widening and stationary AE86 probe implemented; Unity verification pending. See [mountain turnout](docs/mountain-turnout.md). Distant terrain, route following and infrastructure remain open.
 F04: minimal live-world menu, camera blend, audio and first browser ride.
 F05: improve road, vegetation, infrastructure and vistas.
 F06: endless streaming, atmosphere, additional cars and traffic.

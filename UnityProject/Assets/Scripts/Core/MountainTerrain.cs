@@ -39,19 +39,36 @@ namespace NihongoRide.Core
                 ? .55 + .25 * Math.Sin(distance / 90 + phase) + .10 * Math.Sin(distance / 26 - phase)
                 : .34 + .12 * Math.Sin(distance / 115 - phase) + .08 * Math.Sin(distance / 39 + phase);
         }
+        // Keep the outside boundary at 24 m. Compress only the left strip
+        // locally when the turnout moves its inner edge outward.
+        static double InnerEdge(MountainRoadStation station,int side,bool turnout)
+            => turnout && side==-1 ? MountainTurnout.ShoulderEdge(station.Distance) : Edge;
+        static double ActualSetback(MountainRoadStation station,int side,double setback,bool turnout)
+        {
+            double edge=InnerEdge(station,side,turnout);
+            return edge==Edge ? setback : setback*(OuterOffset-edge)/(OuterOffset-Edge);
+        }
+        public static double SurfaceOffset(MountainRoadStation station,int side,double setback,bool turnout=false)
+        {
+            Validate(side,setback);
+            return side*(InnerEdge(station,side,turnout)+ActualSetback(station,side,setback,turnout));
+        }
+
         // d^2/(d+4) has zero height and zero derivative at the shoulder.
-        public static (double x, double y, double z) Point(MountainRoadStation station, int side, double setback, int seed)
+        public static (double x, double y, double z) Point(MountainRoadStation station, int side, double setback, int seed, bool turnout=false)
         {
             Validate(side, setback);
-            var p = station.Point(side * (Edge + setback));
+            var p = station.Point(SurfaceOffset(station,side,setback,turnout));
+            setback=ActualSetback(station,side,setback,turnout);
             double rise = side * Slope(station.Distance, side, seed) * setback * setback / (setback + 4);
             return (p.x, p.y + rise, p.z);
         }
 
         // Derivative of height with respect to signed offset, for continuous normals.
-        public static double CrossSlope(MountainRoadStation station, int side, double setback, int seed)
+        public static double CrossSlope(MountainRoadStation station, int side, double setback, int seed, bool turnout=false)
         {
             Validate(side, setback);
+            setback=ActualSetback(station,side,setback,turnout);
             return station.Crossfall + Slope(station.Distance, side, seed)
                 * setback * (setback + 8) / ((setback + 4) * (setback + 4));
         }

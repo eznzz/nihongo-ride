@@ -12,6 +12,11 @@ namespace NihongoRide.Runtime
             switch (column) { case 0: return -edge; case 1: return -lane; case 2: return 0;
                 case 3: return lane; case 4: return edge; default: throw new System.ArgumentOutOfRangeException(nameof(column)); }
         }
+        public static double SectionOffset(int column, double distance, bool turnout)
+        {
+            double offset=Offset(column);
+            return turnout && column<2 ? offset-MountainTurnout.ExtraWidth(distance) : offset;
+        }
         public static Vector3 Point(MountainRoad road, int row, double offset)
         {
             var p = road[row].Point(offset);
@@ -20,7 +25,7 @@ namespace NihongoRide.Runtime
 
         // Mesh and collider share one surface; UVs repeat in physical metres.
         // Generate seam frames from global neighbours, not chunk-local recalculation.
-        public static Mesh Build(MountainRoad road, int chunk)
+        public static Mesh Build(MountainRoad road, int chunk, bool turnout=false)
         {
             if (chunk < 0 || chunk >= road.ChunkCount) throw new System.ArgumentOutOfRangeException(nameof(chunk));
             const int rows = MountainRoad.RowsPerChunk;
@@ -38,12 +43,13 @@ namespace NihongoRide.Runtime
                     (float)station.Crossfall, -(float)System.Math.Sin(station.Heading)).normalized;
                 for (int c = 0; c < Columns; c++)
                 {
-                    double o = Offset(c);
+                    double o = SectionOffset(c,station.Distance,turnout);
                     int i = r * Columns + c;
                     // Common finite-route origin gives bit-identical shared vertices.
                     vertices[i] = Point(road, global, o);
-                    var forward = Point(road, Mathf.Min(road.LastRow, global + 1), o)
-                                - Point(road, Mathf.Max(0, global - 1), o);
+                    int next=Mathf.Min(road.LastRow, global+1), previous=Mathf.Max(0,global-1);
+                    var forward = Point(road,next,SectionOffset(c,road[next].Distance,turnout))
+                                - Point(road,previous,SectionOffset(c,road[previous].Distance,turnout));
                     normals[i] = Vector3.Cross(forward, across).normalized;
                     tangents[i] = new Vector4(across.x, across.y, across.z, -1);
                     uv[i] = new Vector2((float)o, (float)station.Distance);

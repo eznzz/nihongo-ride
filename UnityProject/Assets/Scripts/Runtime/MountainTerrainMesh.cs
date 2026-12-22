@@ -8,13 +8,13 @@ namespace NihongoRide.Runtime
     {
         public const int ColumnsPerRow = MountainTerrain.Columns * 2;
 
-        public static Vector3 Point(MountainRoad road, int row, int side, double setback, int seed)
+        public static Vector3 Point(MountainRoad road, int row, int side, double setback, int seed, bool turnout=false)
         {
-            var p = MountainTerrain.Point(road[row], side, setback, seed);
+            var p = MountainTerrain.Point(road[row], side, setback, seed, turnout);
             return new Vector3((float)p.x, (float)p.y, (float)p.z);
         }
 
-        public static Mesh Build(MountainRoad road, int chunk, int seed)
+        public static Mesh Build(MountainRoad road, int chunk, int seed, bool turnout=false)
         {
             if (chunk < 0 || chunk >= road.ChunkCount) throw new ArgumentOutOfRangeException(nameof(chunk));
             const int rows = MountainRoad.RowsPerChunk, columns = MountainTerrain.Columns;
@@ -35,14 +35,14 @@ namespace NihongoRide.Runtime
                     {
                         double d = MountainTerrain.Setback(side == -1 ? columns - 1 - c : c);
                         int i = r * ColumnsPerRow + strip * columns + c;
-                        vertices[i] = Point(road,global,side,d,seed);
+                        vertices[i] = Point(road,global,side,d,seed,turnout);
                         var across = new Vector3((float)Math.Cos(st.Heading),
-                            (float)MountainTerrain.CrossSlope(st,side,d,seed), -(float)Math.Sin(st.Heading)).normalized;
-                        var forward = Point(road,Mathf.Min(road.LastRow,global+1),side,d,seed)
-                                    - Point(road,Mathf.Max(0,global-1),side,d,seed);
+                            (float)MountainTerrain.CrossSlope(st,side,d,seed,turnout), -(float)Math.Sin(st.Heading)).normalized;
+                        var forward = Point(road,Mathf.Min(road.LastRow,global+1),side,d,seed,turnout)
+                                    - Point(road,Mathf.Max(0,global-1),side,d,seed,turnout);
                         normals[i] = Vector3.Cross(forward,across).normalized;
                         tangents[i] = new Vector4(across.x,across.y,across.z,-1);
-                        uv[i] = new Vector2((float)(side * (MountainTerrain.Edge+d)), (float)st.Distance);
+                        uv[i] = new Vector2((float)MountainTerrain.SurfaceOffset(st,side,d,turnout), (float)st.Distance);
                         if (r == rows || c == columns - 1) continue;
                         indices[cursor++] = i; indices[cursor++] = i+ColumnsPerRow; indices[cursor++] = i+1;
                         indices[cursor++] = i+1; indices[cursor++] = i+ColumnsPerRow; indices[cursor++] = i+ColumnsPerRow+1;

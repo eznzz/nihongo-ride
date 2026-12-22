@@ -17,4 +17,7 @@ Independent JS reproduction of the coordinates and projected triangle tests acro
 4. Send the MOUNTAIN TERRAIN TEST PASSED/FAILED Console report. Expected 21 chunks, 15,498 terrain vertices, 26,880 terrain triangles, 410 collider rays; road/terrain and chunk gaps <= 0.001 m. Technical test only, not visual acceptance.
 5. Exit Play; do not commit generated diagnostic scene or imported vehicle changes.
 
-Next: road turnout integration, farther heightfield and landscape/structure placement.
+## Unity result (user report, 22 December 2026)
+MOUNTAIN TERRAIN TEST PASSED. 48 m corridor, 1,680 m, 21 chunks, 15,498 terrain vertices and 26,880 triangles. Minimum projected triangle area 0.64623 m², minimum normal Y 0.74564, minimum Jacobian 0.42388. Road-to-terrain and chunk position/normal/UV differences zero. All 410 collider rays hit, maximum height error 0.000006 m. EditMode group result not separately reported.
+
+Next: [turnout integration](mountain-turnout.md), farther heightfield and landscape/structure placement.
