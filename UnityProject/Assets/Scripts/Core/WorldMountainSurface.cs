@@ -213,7 +213,7 @@ namespace NihongoRide.Core
             // Do not extend the nearest-branch override into the shared
             // saddle. Restore the original short fade in contested space.
             // At a branch tie the common kernel owns the height field.
-            width=Lerp(3,width,Smooth((other-best.Outside-6)/14));
+            width=Clamp(Lerp(3,width,Smooth((other-best.Outside-6)/14)),3,TerrainTransition.MaxWidth);
             double coverage=TerrainTransition.Coverage(support.outside,SupportApron,width);
             return Lerp(blended,support.height,coverage*dominance);
         }
