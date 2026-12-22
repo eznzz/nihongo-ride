@@ -10,7 +10,8 @@ namespace NihongoRide.Core
         public const double Influence=64, UnderlayDepth=.12, SupportApron=3;
         const double Cell=32, IndexRadius=Influence+EndlessRegion.ReserveHalfWidth+2;
         const double LocalBranchMetres=24;
-        readonly int seed,capacity;
+        readonly int capacity;
+        readonly NaturalMountainHeight natural;
         readonly EndlessSerpentine road;
         readonly Func<EndlessRegion,TurnoutLayout> layouts;
         readonly Dictionary<long,Index> indexes=new Dictionary<long,Index>();
@@ -46,7 +47,7 @@ namespace NihongoRide.Core
             Func<EndlessRegion,TurnoutLayout> layouts=null,int capacity=4)
         {
             if(capacity<2||capacity>8)throw new ArgumentOutOfRangeException(nameof(capacity));
-            this.seed=seed;this.road=road??throw new ArgumentNullException(nameof(road));
+            natural=new NaturalMountainHeight(seed);this.road=road??throw new ArgumentNullException(nameof(road));
             this.layouts=layouts;this.capacity=capacity;
         }
         static double Clamp(double x,double a,double b)=>Math.Max(a,Math.Min(b,x));
@@ -58,35 +59,8 @@ namespace NihongoRide.Core
         {
             if(!(Math.Abs(x)<=1e13&&Math.Abs(z)<=1e13))throw new ArgumentOutOfRangeException();
         }
-        double Hash(long x,long z,ulong salt)
-        {
-            unchecked {return 2*RegionSeed.Unit(RegionSeed.Mix((ulong)(uint)seed^
-                RegionSeed.Mix((ulong)x)^RegionSeed.Mix((ulong)z+0x9E3779B97F4A7C15UL)^salt))-1;}
-        }
-        double Noise(double x,double z,double scale,ulong salt)
-        {
-            double u=x/scale,v=z/scale;
-            long a=(long)Math.Floor(u),b=(long)Math.Floor(v);
-            double t=Smooth(u-a),q=Smooth(v-b);
-            return Lerp(Lerp(Hash(a,b,salt),Hash(a+1,b,salt),t),
-                Lerp(Hash(a,b+1,salt),Hash(a+1,b+1,salt),t),q);
-        }
-        public static readonly double NaturalWavelengthScale =
-            Math.Max(1, Math.Sqrt(2)*3.75*(62.0/240+25.0/88+8.0/30+2.5/12)/
-                Math.Tan(TerrainSlopePolicy.LimitDegrees(80)*Math.PI/180));
-        public double NaturalHeight(double x,double z)
-        {
-            Validate(x,z);
-            // Broad mountain masses plus medium and small landform variation.
-            // Coastline, distant ocean and art-directed ridgelines are later layers.
-            // Quintic value noise has |partial derivative| <= 3.75/scale.
-            // Sum the worst-case gradient norms, not individual slope angles.
-            // Increase wavelengths uniformly to retain mountain height variation.
-            return 110+62*Noise(x,z,240*NaturalWavelengthScale,0x231UL)+
-                25*Noise(x,z,88*NaturalWavelengthScale,0x82UL)+
-                8*Noise(x,z,30*NaturalWavelengthScale,0x512UL)+
-                2.5*Noise(x,z,12*NaturalWavelengthScale,0x31UL);
-        }
+        public static readonly double NaturalWavelengthScale=NaturalMountainHeight.NaturalWavelengthScale;
+        public double NaturalHeight(double x,double z)=>natural.Height(x,z);
 
         Index GetIndex(long id)
         {

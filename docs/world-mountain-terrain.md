@@ -43,3 +43,6 @@ Rollback verified by user: full geometry pass, peak 3.523. Editor-only probe rep
 
 ## Editor hairpin diagnostics stage 2
 Inspect immediate incoming/outgoing elements of each >=150 degree hairpin in the diagnostic region, up to 150 m each side at 1 m spacing. Compare opposing headings and facing shoulder sample points, report minimum sampled gap, edge height difference and preliminary policy candidate counts. This is a sampled diagnostic, not exact swept-footprint clearance or wall authorization; nonadjacent elements and other regions are not covered. No geometry changes. User stage 1 report confirmed 3.523 peak and approximately 40–44 m natural-to-road height mismatch at hotspots. Vertical alignment remains next design stage.
+
+## Shared natural elevation source
+Extracted the existing noise formula unchanged into NaturalMountainHeight(seed). WorldMountainSurface delegates NaturalHeight to it; no route dependency or index creation is needed for natural elevation queries. Existing public wavelength constant retained. Hairpin diagnostic user run found no pairs within preliminary filters (Infinity means no sampled candidate, not measured clearance). Next stage: constrained vertical profile, not yet integrated. Run NaturalMountainHeightTests, NaturalMountainSlopeTests and the existing mountain probe for numerical equivalence.
