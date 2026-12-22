@@ -51,8 +51,15 @@ namespace NihongoRide.Runtime
                 colliders[i].sprungMass = Body.mass * (front ? frontWeightFraction : 1-frontWeightFraction) / 2f;
             }
             // Native suspension/tire substeps; a single call configures the whole vehicle.
-            colliders[0].ConfigureVehicleSubsteps(5f, 5, 2);
+            ConfigureSubsteps();
             Park();
+        }
+
+        // The isolated diagnostic temporarily uses one substep; normal settings are restored.
+        internal void ConfigureSubsteps(bool diagnosticSingleStep = false)
+        {
+            colliders[0].ConfigureVehicleSubsteps(5f, diagnosticSingleStep ? 1 : 5,
+                diagnosticSingleStep ? 1 : 2);
         }
 
         public void Park()

@@ -147,7 +147,7 @@ namespace NihongoRide.Editor
                 RenderSettings.fog = false;
                 RenderSettings.ambientLight = Color.gray;
                 Require(EditorSceneManager.SaveScene(scene, ProbePath), "Could not save local test scene.");
-                Debug.Log("AE86 chassis test ready. Press Play; wait up to 8 seconds for the Console result. "
+                Debug.Log("AE86 chassis test ready. Press Play; allow up to 24 simulation seconds for the A/B/A substep diagnostic. "
                     + "This is a technical probe, not the visual acceptance scene.");
             }
             catch (Exception e) { Debug.LogError("Cannot open chassis test: " + e.Message); }
