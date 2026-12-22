@@ -1,0 +1,4 @@
+# Combined load diagnostic
+Accepted adaptive cruise report: 7/7, 93.94 s; wet downhill 25.13–25.38 km/h, zero detected lock above 10 km/h, flat stopping distances unchanged.
+New isolated scene: two mirrored inclined planes, initial grade ±8%, crossfall ±4%, steering curvature ±0.025 inverse metres (nominal radius 40 m), wetness ramps dry–wet–dry in 24 s. Actual longitudinal grade changes with heading. Diagnostic steering only; no player steering automation. Checks contact, tilt, wetness curve consistency, signed turning, selected steady-turn speed error <=5 km/h, stop. No road corridor or curve-preview tracking claim. Sideways slip recorded, not a pass threshold. Existing accepted modules untouched. Unity execution pending.
+Menu Nihongo Ride/Open AE86 combined test. Play, expect AE86 COMBINED TEST PASSED. Send full report.
