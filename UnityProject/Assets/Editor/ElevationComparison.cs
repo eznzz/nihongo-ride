@@ -12,9 +12,14 @@ namespace NihongoRide.Editor
         public static void Run()
         {
             const int seed=2026, length=20000, step=8;
+            try {
             var route=new EndlessSerpentine(seed);
             var natural=new NaturalMountainHeight(seed);
-            Func<double,double> target=s=>{var p=route.Sample(s);return natural.Height(p.X,p.Z);};
+            var heights=new System.Collections.Generic.Dictionary<double,double>();
+            Func<double,double> target=s=>{
+                if(!heights.TryGetValue(s,out double y)){var p=route.Sample(s);y=natural.Height(p.X,p.Z);heights.Add(s,y);}
+                return y;
+            };
             var anchors=new CoherentElevationProfile(seed,i=>{var p=route.Sample(i*640d);return(p.X,p.Z);});
             var broad=new SmoothedRouteElevation(target);
             var balanced=new BalancedRouteElevation(target);
@@ -38,12 +43,15 @@ namespace NihongoRide.Editor
             }
             for(int s=0;s<=length;s+=step)
             {
+                if(s%256==0&&EditorUtility.DisplayCancelableProgressBar("Elevation comparison","Writing CSV",(float)s/length))throw new OperationCanceledException();
                 csv.AppendLine(FormattableString.Invariant($"{s},{target(s):F4},{route.Sample(s).Y:F4},{anchors.Sample(s).height:F4},{broad.Sample(s).height:F4},{balanced.Sample(s).height:F4}"));
             }
             Directory.CreateDirectory("local-reports");
             File.WriteAllText("local-reports/elevation-comparison.txt",report.ToString());
             File.WriteAllText("local-reports/elevation-comparison.csv",csv.ToString());
             Debug.Log(report.ToString());
+            } catch(OperationCanceledException) { Debug.Log("Elevation comparison cancelled."); }
+            finally { EditorUtility.ClearProgressBar(); }
         }
         static void Measure(string name,Func<double,(double height,double grade,double gradeRate)> sample,
             Func<double,double> target,StringBuilder report,int length,int step)
@@ -52,6 +60,7 @@ namespace NihongoRide.Editor
             int sign=0,changes=0,violations=0,count=0;
             for(int s=0;s<=length;s+=step)
             {
+                if(s%256==0&&EditorUtility.DisplayCancelableProgressBar("Elevation comparison",name,(float)s/length))throw new OperationCanceledException();
                 var v=sample(s);double e=Math.Abs(v.height-target(s));
                 min=Math.Min(min,v.height);max=Math.Max(max,v.height);
                 grade=Math.Max(grade,Math.Abs(v.grade));rate=Math.Max(rate,Math.Abs(v.gradeRate));
