@@ -11,6 +11,8 @@ namespace NihongoRide.Runtime
         private readonly AE86Powertrain engine = new AE86Powertrain();
         private float throttle, steer, brake, shaftOmega, wheelTorque;
         private bool driving;
+        public bool ProgressiveBraking { get; set; }
+        private VehicleAsphaltGrip asphaltGrip;
         public bool KeyboardInput { get; set; }
         public float ThrottleCommand { get; set; }
         public float BrakeCommand { get; set; }
@@ -24,6 +26,7 @@ namespace NihongoRide.Runtime
         public void BeginDrive()
         {
             if (chassis == null || !chassis.isActiveAndEnabled) return;
+            asphaltGrip=GetComponent<VehicleAsphaltGrip>();
             engine.Reset(); throttle=steer=brake=shaftOmega=wheelTorque=0;
             chassis.ReleaseParkingBrake(); driving=!chassis.Parked;
         }
@@ -72,7 +75,7 @@ namespace NihongoRide.Runtime
                 var w=chassis.GetWheelCollider(i);
                 w.steerAngle=i<2?steer*maxAngle:0;
                 w.motorTorque=i<2?0:wheelTorque;
-                w.brakeTorque=brake*(i<2?1100:700);
+                w.brakeTorque=ProgressiveBraking ? (float)CruiseBrake.Torque(brake,i<2,asphaltGrip != null && asphaltGrip.Ready ? asphaltGrip.Wetness : 0,SpeedKph) : brake*(i<2?1100:700);
             }
         }
         private void OnDisable()=>StopDrive();

@@ -79,6 +79,7 @@ namespace NihongoRide.Runtime
             drive=car.GetComponent<AE86DriveController>();
             if (drive == null) drive=car.AddComponent<AE86DriveController>();
             drive.KeyboardInput=false;
+            drive.ProgressiveBraking=true;
             grip=car.GetComponent<VehicleAsphaltGrip>();
             if (grip == null) grip=car.AddComponent<VehicleAsphaltGrip>();
             if (!grip.Ready) { Finish(false,"Could not initialize tyre curves."); return; }
@@ -222,7 +223,7 @@ namespace NihongoRide.Runtime
                         parkingVerified &= chassis.GetWheelCollider(i).brakeTorque>0 &&
                             Mathf.Abs(chassis.GetWheelCollider(i).motorTorque)<.1f;
                     bool cruiseOk=index<3 || (cruiseTime>=2.5f && minCruise>=18 && maxCruise<=32);
-                    bool pass=peak>=Current.Target && progress>4 && entrySpeed>15 &&
+                    bool pass=(brakingAbove10Seconds>0 && brakeLockSeconds/brakingAbove10Seconds<=.35f) && peak>=Current.Target && progress>4 && entrySpeed>15 &&
                               minimumContacts>=3 && minNormalDot>=.98f && maxDrift<=3.5f &&
                               maxHeading<=12f && maxTilt<=18f && maxRollback<=.6f &&
                               parkingVerified && initialCurvesVerified && grip.MatchesAppliedCurves() && cruiseOk;
@@ -266,7 +267,7 @@ namespace NihongoRide.Runtime
             // Match command-on speeds before comparing raw stopping distances.
             bool comparable=passed[0] && passed[1] && passed[2] &&
                 Mathf.Abs(entrySpeeds[0]-entrySpeeds[1])<=.7f && Mathf.Abs(entrySpeeds[0]-entrySpeeds[2])<=.7f;
-            bool ordered=comparable && distances[1]>=distances[0]+.10f && distances[2]>=distances[1]+.10f;
+            bool ordered=comparable && distances[1]>=distances[0]+.10f && distances[2]>=distances[1]+.10f && distances[0]<=10f && distances[1]<=12f && distances[2]<=15f;
             report.AppendLine($"FLAT BRAKING COMPARISON: dry/damp/wet distances m={distances[0]:F3}/{distances[1]:F3}/{distances[2]:F3}; " +
                 $"entry km/h={entrySpeeds[0]:F2}/{entrySpeeds[1]:F2}/{entrySpeeds[2]:F2}; comparable={comparable}; ordered={ordered}");
             Finish(all && ordered,all && ordered?"All terrain and grip gates passed.":"Review failed trials or braking comparison.");
