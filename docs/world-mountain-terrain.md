@@ -34,3 +34,6 @@ Stage 1 user probe passed, slope 3.523, unchanged seam/support metrics. Stage 2 
 User reported TwoLegBlendDoesNotSnapAtItsMidpoint failed (0.2676100193 versus 0.15). This is a difference of one-sided slope estimates, not a height gap. Preserve the existing test unchanged. Suppress adaptive extension where nonlocal branch edge distances differ by <=6 m, smoothly restore it over 6–20 m. These are provisional tuning distances. Re-run the failing test first, then the surface suite and probe if successful. No claim of passing until local Unity verification.
 
 User midpoint test passed, but probe aborted after 11 tiles in Coverage validation, partial peak slope 5.656. Clamp interpolated width to its contractual bounds and report all input values if validation fails again. This addresses suspected floating-point overshoot only; adaptive geometry is not accepted. Compare full probe before further tuning.
+
+## Adaptive experiment rejected
+Full user probe passed geometry but peak rise/run 7.766 versus stable 3.523. User approved rollback of adaptive transition. Restore WorldMountainSurface.cs from ccc9740; remove experimental TerrainTransition and its tests. Preserve TerrainSlopePolicy and natural wavelength calibration. Next: spatial slope diagnostics before changing route elevations or blending again.
