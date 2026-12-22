@@ -23,6 +23,19 @@ namespace NihongoRide.Editor
             Measure("Anchors",anchors.Sample,target,report,length,step);
             Measure("Broad",broad.Sample,target,report,length,step);
             Measure("Balanced",balanced.Sample,target,report,length,step);
+            // Reuse deterministic target samples across candidate filters.
+            var cache=new System.Collections.Generic.Dictionary<double,double>();
+            Func<double,double> cached=s=>{if(!cache.TryGetValue(s,out double y)){y=target(s);cache.Add(s,y);}return y;};
+            var baseline=new BalancedRouteElevation(cached);
+            foreach(double radius in new[]{1024d,1536d,2048d})
+            {
+                var local=new SmoothedRouteElevation(cached,radius,4096);
+                foreach(double weight in new[]{.25,.5,.75,1.0})
+                {
+                    var candidate=new ElevationDetailBlend(baseline.Sample,local.Sample,weight);
+                    Measure(FormattableString.Invariant($"Detail R{radius:F0} W{weight:F2}"),candidate.Sample,target,report,length,step);
+                }
+            }
             for(int s=0;s<=length;s+=step)
             {
                 csv.AppendLine(FormattableString.Invariant($"{s},{target(s):F4},{route.Sample(s).Y:F4},{anchors.Sample(s).height:F4},{broad.Sample(s).height:F4},{balanced.Sample(s).height:F4}"));
