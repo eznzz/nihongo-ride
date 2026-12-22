@@ -54,3 +54,6 @@ CoherentElevationProfile uses globally indexed 640 m anchors and an injected det
 
 ## Alternative global elevation filter (experimental)
 SmoothedRouteElevation uses fixed global 32 m lattice and compact C2 kernel of radius 4096 m; normalized analytic derivatives and smooth initial flat blend. No forced zero grade at region boundaries or 96–119 m clipping. Target must be deterministic and within 12–208 m (natural noise amplitude bound). Broad filter may over-smooth terrain; grade/rate bounds including startup blend and performance must be validated before integration. No runtime use; direct evaluation costs about 256 target calls, so a bounded precomputed profile cache is required for Web. Previous prototype remains unchanged. Five focused tests added, not executed.
+
+## Balanced elevation experiment
+Blend 45% of 2048 m filter and 55% of 4096 m filter with a common 4096 m startup blend after the first 80 m. Global constant weights preserve C2 continuity. Existing filter defaults unchanged. This is a candidate, not an accepted runtime profile. Representative extreme-target tests check grade and grade rate; universal bounds, actual route fit and caching remain integration gates. No local clipping or forced horizontal region joins.
