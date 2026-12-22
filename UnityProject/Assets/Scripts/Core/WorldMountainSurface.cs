@@ -210,6 +210,10 @@ namespace NihongoRide.Core
             // point, so the transition width does not shrink as we move away.
             var anchor=best.Segment.Owner.Region.Sample(Clamp(best.Station-best.Segment.Owner.Region.StartStation,0,EndlessRegion.StationLength));
             double width=TerrainTransition.Width(NaturalHeight(anchor.X,anchor.Z)-anchor.Y);
+            // Do not extend the nearest-branch override into the shared
+            // saddle. Restore the original short fade in contested space.
+            // At a branch tie the common kernel owns the height field.
+            width=Lerp(3,width,Smooth((other-best.Outside-6)/14));
             double coverage=TerrainTransition.Coverage(support.outside,SupportApron,width);
             return Lerp(blended,support.height,coverage*dominance);
         }
