@@ -1,0 +1,5 @@
+# Curvature-based route prototype
+Turnout fixture accepted by user: 187 rays, zero gaps and height error, 4/4 wheels grounded, lateral margins .6846/.6854 m, body clearance .3368 m, zero drift and tilt, hold 1.02 s.
+New independent pure C# route prototype: straight, smoothstep curvature transitions, constant-radius arcs, signed accumulated heading, exact analytic turn angle. Reference seed produces two mirrored 180-degree turns separated by a straight. Minimum supported radius 15 m; reference radii 25–35 m. Existing MountainRoad and meshes unchanged.
+This stage deliberately isolates horizontal mathematics: grade is zero, crossfall proportional to signed curvature. No mesh integration, terrain overlap guarantee, streaming or browser benchmark yet. Sample integrates from element start, not a production per-frame query; replace with cached station sampling before integration.
+Run EditMode SerpentineRouteTests (6 tests). Unity execution pending. Next: cached station sampling, independent elevation profile and spatial clearance validation before mesh integration.
