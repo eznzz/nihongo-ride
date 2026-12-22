@@ -37,3 +37,6 @@ User midpoint test passed, but probe aborted after 11 tiles in Coverage validati
 
 ## Adaptive experiment rejected
 Full user probe passed geometry but peak rise/run 7.766 versus stable 3.523. User approved rollback of adaptive transition. Restore WorldMountainSurface.cs from ccc9740; remove experimental TerrainTransition and its tests. Preserve TerrainSlopePolicy and natural wavelength calibration. Next: spatial slope diagnostics before changing route elevations or blending again.
+
+## Editor slope diagnostics stage 1
+Rollback verified by user: full geometry pass, peak 3.523. Editor-only probe reports top 20 sampled gradients with 4 m horizontal suppression of duplicates, logical coordinates, natural and final heights, gradient components, approximate nearest shoulder distance (1 m station sampling), nearest road station/height and element angle. Gizmos mark hotspots. No geometry changes. Nearest element angle does not establish same-hairpin topology; second-branch and wall eligibility diagnostics are deferred to stage 2. Run the existing probe and collect both logs. Diagnostic errors are reported separately from geometry acceptance.

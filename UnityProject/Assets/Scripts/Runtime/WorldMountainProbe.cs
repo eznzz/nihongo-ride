@@ -108,7 +108,10 @@ namespace NihongoRide.Runtime
                 if(done)yield break;
                 yield return null;
             }
-            try {BuildRoad();CheckSeams();Physics.SyncTransforms();CheckSupport();CheckCoverage();Finish(true,"All shared mountain geometry gates passed.");}
+            try {BuildRoad();CheckSeams();Physics.SyncTransforms();CheckSupport();CheckCoverage();Finish(true,"All shared mountain geometry gates passed.");
+#if UNITY_EDITOR
+                try { ReportSlopeHotspots(); } catch(Exception e) { Debug.LogError("Slope diagnostics failed: "+e,this); }
+#endif}
             catch(Exception e){Finish(false,e.ToString());}
         }
         bool Within(double x,double z,double margin=0)
@@ -225,6 +228,71 @@ namespace NihongoRide.Runtime
             if(pass)Debug.Log("WORLD MOUNTAIN TERRAIN TEST PASSED\n"+report,this);
             else Debug.LogError("WORLD MOUNTAIN TERRAIN TEST FAILED\n"+report,this);
         }
+#if UNITY_EDITOR
+        readonly List<(double x,double y,double z,double gx,double gz,double slope)> hotspots =
+            new List<(double,double,double,double,double,double)>();
+        void ReportSlopeHotspots()
+        {
+            var samples=new List<(double x,double y,double z,double gx,double gz,double slope)>();
+            foreach(var entry in tiles.Values)
+            {
+                var d=entry.Data;
+                for(int z=0;z<=d.Rows;z++)for(int x=0;x<=d.Rows;x++)
+                {
+                    int i=d.Index(x,z);
+                    double gx=d.GradientX[i],gz=d.GradientZ[i];
+                    samples.Add((d.X+x*d.Step,d.Heights[i],d.Z+z*d.Step,gx,gz,Math.Sqrt(gx*gx+gz*gz)));
+                }
+            }
+            samples.Sort((a,b)=>b.slope.CompareTo(a.slope));
+            hotspots.Clear();
+            foreach(var p in samples)
+            {
+                if(hotspots.Exists(q=>(q.x-p.x)*(q.x-p.x)+(q.z-p.z)*(q.z-p.z)<16))continue;
+                hotspots.Add(p);if(hotspots.Count==20)break;
+            }
+            var report=new System.Text.StringBuilder("WORLD MOUNTAIN SLOPE HOTSPOTS (editor only)\n");
+            foreach(var p in hotspots)
+            {
+                double gap=double.PositiveInfinity,station=0,roadY=0,angle=0;
+                long regionId=-1;
+                var range=EndlessSerpentine.RegionRange(p.z,100);
+                for(long id=range.first;id<=range.last;id++)
+                {
+                    var r=road.GetRegion(id);var layout=Layout(r);
+                    for(double local=0;local<=EndlessRegion.StationLength;local+=1)
+                    {
+                        var st=r.Sample(local);
+                        double dx=p.x-st.X,dz=p.z-st.Z;
+                        double off=dx*Math.Cos(st.Heading)-dz*Math.Sin(st.Heading);
+                        double edge=layout==null?4.25:layout.ShoulderEdge(local,off<0?-1:1);
+                        double along=dx*Math.Sin(st.Heading)+dz*Math.Cos(st.Heading);
+                        double outside=Math.Max(0,Math.Abs(off)-edge);
+                        double distance=Math.Sqrt(along*along+outside*outside);
+                        if(distance>=gap)continue;
+                        gap=distance;station=st.Distance;roadY=st.Y+st.Crossfall*Math.Max(-edge,Math.Min(edge,off));
+                        regionId=id;angle=0;
+                        for(int e=0;e<r.LocalRoute.Count;e++)
+                            if(local>=r.LocalRoute.Start(e)&&local<=r.LocalRoute.Start(e)+r.LocalRoute.Element(e).Length)
+                            {angle=r.LocalRoute.Element(e).TurnAngle*180/Math.PI;break;}
+                    }
+                }
+                report.AppendLine(FormattableString.Invariant(
+                    $"x={p.x:F2} z={p.z:F2} y={p.y:F3} natural={surface.NaturalHeight(p.x,p.z):F3} rise/run={p.slope:F3} deg={Math.Atan(p.slope)*180/Math.PI:F2} gx={p.gx:F3} gz={p.gz:F3} edgeGapApprox={gap:F2} region={regionId} station={station:F1} roadY={roadY:F3} elementTurnDeg={angle:F1}"));
+            }
+            Debug.Log(report.ToString(),this);
+        }
+        void OnDrawGizmos()
+        {
+            foreach(var p in hotspots)
+            {
+                Gizmos.color=p.slope>1?Color.red:Color.yellow;
+                var pos=ScenePoint(p.x,p.y+.5,p.z);
+                Gizmos.DrawWireSphere(pos,1.2f);
+                Gizmos.DrawLine(pos,pos+Vector3.up*4);
+            }
+        }
+#endif
         void OnDestroy()
         {
             foreach(var mesh in meshes)if(mesh!=null)Destroy(mesh);
