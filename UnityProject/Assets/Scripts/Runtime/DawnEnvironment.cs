@@ -13,10 +13,16 @@ namespace NihongoRide.Runtime
         DawnCycle cycle;
         double elapsed;
         Color dryColor;
+        float drySmoothness;
+        public AtmosphereProfile CurrentWeather { get; private set; }
+        public bool WeatherReady { get; private set; }
         void Awake()
         {
             cycle = new DawnCycle(riseSeconds, upperHoldSeconds, returnSeconds, lowerHoldSeconds, cyclic);
             if (asphalt != null && asphalt.HasProperty("_BaseColor")) dryColor = asphalt.GetColor("_BaseColor");
+            if (asphalt != null && asphalt.HasProperty("_Smoothness")) drySmoothness = asphalt.GetFloat("_Smoothness");
+            CurrentWeather = AtmosphereProfile.FromSeed(seed);
+            WeatherReady = true;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
         }
@@ -26,6 +32,7 @@ namespace NihongoRide.Runtime
             double interval = System.Math.Max(1, weatherSeconds);
             int segment = (int)(elapsed / interval);
             var weather = DynamicDawn.Interpolate(AtmosphereProfile.FromSeed(unchecked(seed+segment)), AtmosphereProfile.FromSeed(unchecked(seed+segment+1)), (float)(elapsed % interval / interval));
+            CurrentWeather = weather;
             var dawn = cycle.Sample(elapsed);
             float mask = DawnCloudMask.Sample(cycle, elapsed);
             float direct = dawn.DirectSunFactor(weather.Sunlight * (1-mask));
@@ -44,11 +51,13 @@ namespace NihongoRide.Runtime
             if (asphalt != null)
             {
                 if (asphalt.HasProperty("_Smoothness")) asphalt.SetFloat("_Smoothness",weather.AsphaltSmoothness);
-                if (asphalt.HasProperty("_BaseColor")) asphalt.SetColor("_BaseColor",dryColor * weather.AsphaltAlbedoMultiplier);
+                if (asphalt.HasProperty("_BaseColor")) asphalt.SetColor("_BaseColor",new Color(dryColor.r * weather.AsphaltAlbedoMultiplier, dryColor.g * weather.AsphaltAlbedoMultiplier, dryColor.b * weather.AsphaltAlbedoMultiplier, dryColor.a));
             }
         }
         void OnDestroy()
         {
+            WeatherReady = false;
+            if (asphalt != null && asphalt.HasProperty("_Smoothness")) asphalt.SetFloat("_Smoothness",drySmoothness);
             if (asphalt != null && asphalt.HasProperty("_BaseColor")) asphalt.SetColor("_BaseColor",dryColor);
         }
     }
