@@ -13,6 +13,7 @@ namespace NihongoRide.Core
         readonly int capacity;
         readonly NaturalMountainHeight natural;
         readonly Func<double,double,double> background;
+        readonly bool broadBlend;
         readonly EndlessSerpentine road;
         readonly Func<EndlessRegion,TurnoutLayout> layouts;
         readonly Dictionary<long,Index> indexes=new Dictionary<long,Index>();
@@ -45,11 +46,11 @@ namespace NihongoRide.Core
         // Layout provider must be deterministic and independent of this final
         // surface (use a separate road-only/pre-carved sampler for planning).
         public WorldMountainSurface(int seed,EndlessSerpentine road,
-            Func<EndlessRegion,TurnoutLayout> layouts=null,int capacity=4,Func<double,double,double> background=null)
+            Func<EndlessRegion,TurnoutLayout> layouts=null,int capacity=4,Func<double,double,double> background=null,bool broadBlend=false)
         {
             if(capacity<2||capacity>8)throw new ArgumentOutOfRangeException(nameof(capacity));
             natural=new NaturalMountainHeight(seed);this.road=road??throw new ArgumentNullException(nameof(road));
-            this.layouts=layouts;this.capacity=capacity;this.background=background;
+            this.layouts=layouts;this.capacity=capacity;this.background=background;this.broadBlend=broadBlend;
         }
         static double Clamp(double x,double a,double b)=>Math.Max(a,Math.Min(b,x));
         static double Smooth(double t)
@@ -115,7 +116,7 @@ namespace NihongoRide.Core
                 double d2=along*along+outside*outside,q=d2/(Influence*Influence);
                 if(q<1)
                 {
-                    double w=8*(1-q)*(1-q)*(1-q)/((d2+4)*(d2+4));
+                    double w=broadBlend?RoadsideBlendKernel.Weight(d2,Influence):8*(1-q)*(1-q)*(1-q)/((d2+4)*(d2+4));
                     double h=a.Y+a.Grade*along+a.Crossfall*off-UnderlayDepth;
                     numerator+=w*h;denominator+=w;
                 }

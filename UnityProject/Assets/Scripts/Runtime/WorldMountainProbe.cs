@@ -12,6 +12,7 @@ namespace NihongoRide.Runtime
     {
         [SerializeField] Material asphalt;
         [SerializeField] bool experimentalRelief;
+        [SerializeField] bool broadRoadsideBlend=true;
         public void EnableExperimentalRelief(){experimentalRelief=true;}
         struct TileEntry
         {
@@ -76,7 +77,7 @@ namespace NihongoRide.Runtime
                     if(!windows.TryGetValue(band,out var field))
                     {field=controls.BuildWindow(band*880+440,442);windows.Add(band,field);}
                     return field.Height(natural.Height(x,z),x,z);
-                });
+                },broadRoadsideBlend);
             }
             else surface=new WorldMountainSurface(2026,road,Layout);
             EndlessRegion target=null;
@@ -252,7 +253,7 @@ namespace NihongoRide.Runtime
         void Finish(bool pass,string reason)
         {
             if(done)return;done=true;
-            string report=$"Experimental relief: {experimentalRelief}\nTerrain tiles: {tiles.Count}; vertices: {vertices}; triangles: {triangles}; road chunks: {roadChunks}\n"+
+            string report=$"Experimental relief: {experimentalRelief}; broad roadside blend: {experimentalRelief&&broadRoadsideBlend}\nTerrain tiles: {tiles.Count}; vertices: {vertices}; triangles: {triangles}; road chunks: {roadChunks}\n"+
                 $"Seam samples: {seamSamples}; max world gap m: {maxSeam:F6}; normal angle deg: {maxNormal:F5}\n"+
                 $"Road support rays: {rays}; wide-turnout rays: {wideRays}; min/max underlay gap m: {minClearance:F4}/{maxClearance:F4}; 360 degree coverage rays: {coverageRays}\n"+
                 $"Max sampled slope rise/run: {maxSlope:F3}; peak terrain indexes: {surface?.PeakIndexes}\n"+reason;
