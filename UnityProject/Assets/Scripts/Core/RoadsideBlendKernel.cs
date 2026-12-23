@@ -15,5 +15,12 @@ namespace NihongoRide.Core
             double d=distanceSquared+SofteningMetres*SofteningMetres;
             return 8*v*v*v/(d*d);
         }
+        // Preserve the integrated weight along an ideal straight road at its edge.
+        // Integral of (x*x+s*s)^-2 over the real line scales as s^-3.
+        public static double CoupledWeight(double distanceSquared,double radius)
+        {
+            double ratio=SofteningMetres/2;
+            return Weight(distanceSquared,radius)*ratio*ratio*ratio;
+        }
     }
 }
