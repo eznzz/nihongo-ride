@@ -28,8 +28,18 @@ namespace NihongoRide.Core
             {
                 int i=Index(x,z),j=(z+1)*haloWidth+x+1;
                 Heights[i]=halo[j];
-                GradientX[i]=(halo[j+1]-halo[j-1])/(2*step);
-                GradientZ[i]=(halo[j+haloWidth]-halo[j-haloWidth])/(2*step);
+                double wx=X+x*step,wz=Z+z*step;
+                // Fixed derivative spacing makes shared coarse/fine anchors identical.
+                if(step==2)
+                {
+                    GradientX[i]=(halo[j+1]-halo[j-1])/4;
+                    GradientZ[i]=(halo[j+haloWidth]-halo[j-haloWidth])/4;
+                }
+                else
+                {
+                    GradientX[i]=(surface.Height(wx+2,wz)-surface.Height(wx-2,wz))/4;
+                    GradientZ[i]=(surface.Height(wx,wz+2)-surface.Height(wx,wz-2))/4;
+                }
             }
         }
     }

@@ -6,7 +6,7 @@ namespace NihongoRide.Runtime
     // Tile-local meshes remain suitable for a later floating-origin streamer.
     public static class WorldTerrainMesh
     {
-        public static Mesh Build(WorldTerrainTile tile)
+        public static Mesh Build(WorldTerrainTile tile,int west=0,int east=0,int south=0,int north=0)
         {
             int w=tile.Rows+1,count=w*w;
             var v=new Vector3[count];var n=new Vector3[count];var uv=new Vector2[count];
@@ -24,9 +24,29 @@ namespace NihongoRide.Runtime
                 tri[t++]=i;tri[t++]=i+w;tri[t++]=i+1;
                 tri[t++]=i+1;tri[t++]=i+w;tri[t++]=i+w+1;
             }
+            Stitch(tile,v,n,west,true,0);
+            Stitch(tile,v,n,east,true,tile.Rows);
+            Stitch(tile,v,n,south,false,0);
+            Stitch(tile,v,n,north,false,tile.Rows);
             var mesh=new Mesh{name=$"Mountain tile {tile.TileX},{tile.TileZ}"};
             mesh.vertices=v;mesh.normals=n;mesh.uv=uv;mesh.triangles=tri;mesh.RecalculateBounds();
             return mesh;
+        }
+
+        static void Stitch(WorldTerrainTile tile,Vector3[] vertices,Vector3[] normals,int coarseStep,bool vertical,int fixedIndex)
+        {
+            if(coarseStep==0||coarseStep==tile.Step)return;
+            for(int i=0;i<=tile.Rows;i++)
+            {
+                var b=TerrainLodEdge.Bracket(i*tile.Step,tile.Step,coarseStep);
+                int a=vertical?tile.Index(fixedIndex,b.lower):tile.Index(b.lower,fixedIndex);
+                int c=vertical?tile.Index(fixedIndex,b.upper):tile.Index(b.upper,fixedIndex);
+                int j=vertical?tile.Index(fixedIndex,i):tile.Index(i,fixedIndex);
+                if(b.fraction==0)continue;
+                var p=vertices[j];p.y=Mathf.Lerp(vertices[a].y,vertices[c].y,(float)b.fraction);
+                vertices[j]=p;
+                normals[j]=Vector3.Lerp(normals[a],normals[c],(float)b.fraction);
+            }
         }
 
         // Real road has thickness. Seal the intentional underlay offset at
