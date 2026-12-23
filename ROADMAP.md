@@ -38,3 +38,6 @@ Seeded world-space mountain height oracle, compact blended road constraints, sha
 
 ## Terrain calibration and LOD
 Corrected terrain probe and strict near-road zone passed locally (seed 2026); outer slope limits now advisory. Retain normalized 12 m kernel as experimental baseline. Next: mixed-resolution seam stitching, spatial LOD residency and Web frame budgeting. 16 m grid sampling enabled as a prerequisite, not a complete LOD implementation.
+
+## Priority revision: five landscape conditions only
+The canonical five-condition acceptance section in docs/endless-road-architecture.md supersedes earlier mandatory slope-zone acceptance, including near-road slope caps. Stop slope optimization unless necessary to satisfy those five conditions. Order: mixed LOD seams and normals; spatial residency including 180-degree turns and nearby branches; bounded streaming/pooling and floating origin; targeted integration/endurance and Web profiling; scenery; stationary browser visual acceptance; driving acceptance. Preserve Web-first and affected-module testing policy.
