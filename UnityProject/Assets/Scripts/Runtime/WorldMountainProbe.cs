@@ -315,7 +315,66 @@ namespace NihongoRide.Runtime
             }
             Debug.Log(report.ToString(),this);
             ReportHairpinBranches();
-            if(experimentalRelief)ReportTransitionContributions();
+            if(experimentalRelief){ReportTransitionContributions();ReportSlopeZones(samples);}
+        }
+        void ReportSlopeZones(List<(double x,double y,double z,double gx,double gz,double slope)> samples)
+        {
+            // Cache road samples once; avoid expensive elevation evaluations per vertex.
+            var lines=new List<(double x,double z,double sin,double cos,double left,double right)>();
+            var ids=new HashSet<long>();
+            foreach(var p in samples)
+            {
+                var range=EndlessSerpentine.RegionRange(p.z,100);
+                for(long id=range.first;id<=range.last;id++)ids.Add(id);
+            }
+            foreach(long id in ids)
+            {
+                var r=road.GetRegion(id);var layout=Layout(r);
+                for(double s=0;s<=EndlessRegion.StationLength;s+=1)
+                {
+                    var q=r.Sample(s);
+                    lines.Add((q.X,q.Z,Math.Sin(q.Heading),Math.Cos(q.Heading),
+                        layout==null?4.25:layout.ShoulderEdge(s,-1),
+                        layout==null?4.25:layout.ShoulderEdge(s,1)));
+                }
+            }
+            var seen=new HashSet<(double,double)>();
+            var count=new int[4];var violations=new int[4];
+            var sum=new double[4];var max=new double[4];var excess=new double[4];
+            var worst=new (double x,double z,double gap,double limit)[4];
+            foreach(var p in samples)
+            {
+                if(!seen.Add((p.x,p.z)))continue;
+                double gap2=100*100;
+                foreach(var q in lines)
+                {
+                    double dx=p.x-q.x,dz=p.z-q.z;
+                    if(Math.Abs(dx)>111||Math.Abs(dz)>111)continue;
+                    double off=dx*q.cos-dz*q.sin,along=dx*q.sin+dz*q.cos;
+                    double outside=Math.Max(0,Math.Abs(off)-(off<0?q.left:q.right));
+                    gap2=Math.Min(gap2,along*along+outside*outside);
+                }
+                double gap=Math.Sqrt(gap2);
+                int zone=gap<10?0:gap<40?1:gap<80?2:3;
+                double angle=Math.Atan(p.slope)*180/Math.PI;
+                double limit=TerrainSlopePolicy.LimitDegrees(gap);
+                count[zone]++;sum[zone]+=angle;max[zone]=Math.Max(max[zone],angle);
+                if(angle>limit)
+                {
+                    violations[zone]++;
+                    if(angle-limit>excess[zone])
+                    {excess[zone]=angle-limit;worst[zone]=(p.x,p.z,gap,limit);}
+                }
+            }
+            var report=new System.Text.StringBuilder("WORLD MOUNTAIN SLOPE ZONES (editor only; unique grid vertices; approximate shoulder distance)\n");
+            string[] names={"0-10m","10-40m","40-80m","80m+"};
+            for(int i=0;i<4;i++)
+            {
+                var w=worst[i];
+                report.AppendLine(FormattableString.Invariant(
+                    $"zone={names[i]} samples={count[i]} violations={violations[i]} percent={(count[i]==0?0:100.0*violations[i]/count[i]):F2} meanDeg={(count[i]==0?0:sum[i]/count[i]):F2} maxDeg={max[i]:F2} maxExcessDeg={excess[i]:F2} worstX={w.x:F2} worstZ={w.z:F2} gap={w.gap:F2} limitDeg={w.limit:F2}"));
+            }
+            Debug.Log(report.ToString(),this);
         }
         void ReportTransitionContributions()
         {
