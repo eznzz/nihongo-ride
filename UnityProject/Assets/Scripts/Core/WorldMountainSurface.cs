@@ -159,7 +159,9 @@ namespace NihongoRide.Core
 
         // Single-threaded sampler. Scratch buffers are reused; region/tile
         // generation must be scheduled by the caller, not from the physics loop.
-        public double Height(double x,double z)
+        public double Height(double x,double z)=>Inspect(x,z).height;
+
+        public (double height,double background,double blend,double support,double coverage) Inspect(double x,double z)
         {
             Validate(x,z);
             const double naturalWeight=.004;
@@ -168,11 +170,11 @@ namespace NihongoRide.Core
             var range=EndlessSerpentine.RegionRange(z,IndexRadius);
             for(long i=range.first;i<=range.last;i++)Accumulate(GetIndex(i),x,z,ref numerator,ref denominator);
             double blended=denominator==naturalWeight?natural:numerator/denominator;
-            if(scratch.Count==0)return blended;
+            if(scratch.Count==0)return(blended,natural,blended,blended,0);
             Candidate best=scratch[0];
             for(int i=1;i<scratch.Count;i++)if(Better(scratch[i],best))best=scratch[i];
             var support=Support(best,x,z);
-            if(support.outside>=SupportApron+3)return blended;
+            if(support.outside>=SupportApron+3)return(blended,natural,blended,support.height,0);
             double other=double.PositiveInfinity;
             foreach(var c in scratch)
                 if(Math.Abs(c.Station-best.Station)>LocalBranchMetres)other=Math.Min(other,c.Outside);
@@ -181,7 +183,8 @@ namespace NihongoRide.Core
             // continuous there, rather than snapping to one of the two heights.
             double dominance=Smooth((other-best.Outside)/1.5);
             double coverage=1-Smooth((support.outside-SupportApron)/3);
-            return Lerp(blended,support.height,coverage*dominance);
+            double weight=coverage*dominance;
+            return(Lerp(blended,support.height,weight),natural,blended,support.height,weight);
         }
     }
 }

@@ -313,6 +313,25 @@ namespace NihongoRide.Runtime
             }
             Debug.Log(report.ToString(),this);
             ReportHairpinBranches();
+            if(experimentalRelief)ReportTransitionContributions();
+        }
+        void ReportTransitionContributions()
+        {
+            var report=new System.Text.StringBuilder("CORRECTED RELIEF TRANSITION CONTRIBUTIONS (editor only)\n");
+            foreach(var p in hotspots)
+            {
+                var c=surface.Inspect(p.x,p.z);
+                var a=surface.Inspect(p.x-.25,p.z);var b=surface.Inspect(p.x+.25,p.z);
+                var d=surface.Inspect(p.x,p.z-.25);var e=surface.Inspect(p.x,p.z+.25);
+                double bgx=(b.background-a.background)/.5,bgz=(e.background-d.background)/.5;
+                double blendx=(b.blend-a.blend)/.5,blendz=(e.blend-d.blend)/.5;
+                double finalx=(b.height-a.height)/.5,finalz=(e.height-d.height)/.5;
+                double bg=Math.Sqrt(bgx*bgx+bgz*bgz),bl=Math.Sqrt(blendx*blendx+blendz*blendz);
+                double fin=Math.Sqrt(finalx*finalx+finalz*finalz);
+                report.AppendLine(FormattableString.Invariant(
+                    $"x={p.x:F2} z={p.z:F2} backgroundY={c.background:F3} blendY={c.blend:F3} supportY={c.support:F3} finalY={c.height:F3} supportWeight={c.coverage:F4} backgroundSlope={bg:F3} blendSlope={bl:F3} finalSlope={fin:F3} blendDeltaGradient=({blendx-bgx:F3},{blendz-bgz:F3}) supportDeltaGradient=({finalx-blendx:F3},{finalz-blendz:F3})"));
+            }
+            Debug.Log(report.ToString(),this);
         }
         void ReportHairpinBranches()
         {
