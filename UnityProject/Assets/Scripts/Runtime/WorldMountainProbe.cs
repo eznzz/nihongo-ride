@@ -55,12 +55,12 @@ namespace NihongoRide.Runtime
                 var raw=new EndlessSerpentine(2026,16);
                 var natural=new NaturalMountainHeight(2026);
                 var targets=new Dictionary<double,double>();
-                Func<double,double> target=s=>{
+                Func<double,double> naturalTarget=s=>{
                     if(!targets.TryGetValue(s,out double y)){var q=raw.Sample(s);y=natural.Height(q.X,q.Z);targets.Add(s,y);}
                     return y;
                 };
-                var baseline=new BalancedRouteElevation(target);
-                var detail=new SmoothedRouteElevation(target,1536,4096);
+                var baseline=new BalancedRouteElevation(naturalTarget);
+                var detail=new SmoothedRouteElevation(naturalTarget,1536,4096);
                 var profile=new ElevationDetailBlend(baseline.Sample,detail.Sample,.75);
                 // Precompute only the finite probe's needed profile samples lazily.
                 var heights=new Dictionary<double,(double height,double grade)>();
