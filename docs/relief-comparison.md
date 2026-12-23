@@ -1,0 +1,3 @@
+# Experimental relief comparison
+
+Run Nihongo Ride / Compare corrected mountain relief. Seed 2026, 16 regions, 20.48 km. Selected R1536 W0.75 profile, 80 m controls, 256 m kernel. Reports sampled centerline residuals, broad surface slopes on an 8 m grid, switchback-region slopes, seam correction and longitudinal derivative differences, cache counts. The diagnostic target dictionary is finite-run only, not a runtime cache. No road mesh, shoulder carving, turnout or wall changes. Sampled results are not global bounds or proof of hairpin branch feasibility. Output: UnityProject/local-reports/relief-comparison.txt. Cancelable between regions.
