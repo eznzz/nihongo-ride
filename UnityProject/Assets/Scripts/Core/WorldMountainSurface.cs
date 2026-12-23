@@ -12,6 +12,7 @@ namespace NihongoRide.Core
         const double LocalBranchMetres=24;
         readonly int capacity;
         readonly NaturalMountainHeight natural;
+        readonly Func<double,double,double> background;
         readonly EndlessSerpentine road;
         readonly Func<EndlessRegion,TurnoutLayout> layouts;
         readonly Dictionary<long,Index> indexes=new Dictionary<long,Index>();
@@ -44,11 +45,11 @@ namespace NihongoRide.Core
         // Layout provider must be deterministic and independent of this final
         // surface (use a separate road-only/pre-carved sampler for planning).
         public WorldMountainSurface(int seed,EndlessSerpentine road,
-            Func<EndlessRegion,TurnoutLayout> layouts=null,int capacity=4)
+            Func<EndlessRegion,TurnoutLayout> layouts=null,int capacity=4,Func<double,double,double> background=null)
         {
             if(capacity<2||capacity>8)throw new ArgumentOutOfRangeException(nameof(capacity));
             natural=new NaturalMountainHeight(seed);this.road=road??throw new ArgumentNullException(nameof(road));
-            this.layouts=layouts;this.capacity=capacity;
+            this.layouts=layouts;this.capacity=capacity;this.background=background;
         }
         static double Clamp(double x,double a,double b)=>Math.Max(a,Math.Min(b,x));
         static double Smooth(double t)
@@ -162,7 +163,7 @@ namespace NihongoRide.Core
         {
             Validate(x,z);
             const double naturalWeight=.004;
-            double natural=NaturalHeight(x,z),numerator=natural*naturalWeight,denominator=naturalWeight;
+            double natural=background==null?NaturalHeight(x,z):background(x,z),numerator=natural*naturalWeight,denominator=naturalWeight;
             scratch.Clear();
             var range=EndlessSerpentine.RegionRange(z,IndexRadius);
             for(long i=range.first;i<=range.last;i++)Accumulate(GetIndex(i),x,z,ref numerator,ref denominator);

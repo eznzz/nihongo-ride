@@ -42,7 +42,7 @@ namespace NihongoRide.Core
             var p=LocalRoute.Sample(Math.Min(local,LocalRoute.Length));
             if(local==0||local==StationLength)
                 return new MountainRoadStation(StartStation+local,local==0?StartX:EndX,p.Y,
-                    StartZ+(local==0?0:BandLength),0,0,0,0);
+                    StartZ+(local==0?0:BandLength),0,0,p.Grade,0);
             return new MountainRoadStation(StartStation+local,StartX+p.X,p.Y,StartZ+p.Z,
                 p.Heading,p.Curvature,p.Grade,p.Crossfall);
         }
@@ -206,6 +206,7 @@ namespace NihongoRide.Core
     public sealed class EndlessSerpentine
     {
         readonly int seed,capacity;
+        readonly Func<double,(double height,double grade)> elevation;
         readonly Dictionary<long,EndlessRegion> regions=new Dictionary<long,EndlessRegion>();
         readonly LinkedList<long> recent=new LinkedList<long>();
         public int Count=>regions.Count;
@@ -214,10 +215,10 @@ namespace NihongoRide.Core
         public long Generated { get; private set; }
         public long Evicted { get; private set; }
 
-        public EndlessSerpentine(int seed,int capacity=4)
+        public EndlessSerpentine(int seed,int capacity=4,Func<double,(double height,double grade)> elevation=null)
         {
             if(capacity<2||capacity>16)throw new ArgumentOutOfRangeException(nameof(capacity));
-            this.seed=seed;this.capacity=capacity;
+            this.seed=seed;this.capacity=capacity;this.elevation=elevation;
         }
         public EndlessRegion GetRegion(long index)
         {
@@ -229,6 +230,13 @@ namespace NihongoRide.Core
             }
             // Generate before modifying cache, so a failed candidate leaves it intact.
             var region=EndlessRegionGenerator.Generate(seed,index);
+            if(elevation!=null)
+            {
+                var elements=new SerpentineElement[region.LocalRoute.Count];
+                for(int i=0;i<elements.Length;i++)elements[i]=region.LocalRoute.Element(i);
+                var local=new SerpentineRoute(elements,null,d=>elevation(index*(double)EndlessRegion.StationLength+d));
+                region=new EndlessRegion(index,region.StartX,region.EndX,local,region.Shape,region.Attempts);
+            }
             if(regions.Count>=capacity)
             {long old=recent.Last.Value;recent.RemoveLast();regions.Remove(old);Evicted++;}
             regions.Add(index,region);recent.AddFirst(index);Generated++;

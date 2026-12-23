@@ -11,6 +11,8 @@ namespace NihongoRide.Runtime
     public sealed class WorldMountainProbe : MonoBehaviour
     {
         [SerializeField] Material asphalt;
+        [SerializeField] bool experimentalRelief;
+        public void EnableExperimentalRelief(){experimentalRelief=true;}
         struct TileEntry
         {
             public WorldTerrainTile Data;
@@ -48,7 +50,35 @@ namespace NihongoRide.Runtime
         {
             if(asphalt==null)throw new InvalidOperationException("Technical asphalt material required.");
             road=new EndlessSerpentine(2026);
-            surface=new WorldMountainSurface(2026,road,Layout);
+            if(experimentalRelief)
+            {
+                var raw=new EndlessSerpentine(2026,16);
+                var natural=new NaturalMountainHeight(2026);
+                var targets=new Dictionary<double,double>();
+                Func<double,double> target=s=>{
+                    if(!targets.TryGetValue(s,out double y)){var q=raw.Sample(s);y=natural.Height(q.X,q.Z);targets.Add(s,y);}
+                    return y;
+                };
+                var baseline=new BalancedRouteElevation(target);
+                var detail=new SmoothedRouteElevation(target,1536,4096);
+                var profile=new ElevationDetailBlend(baseline.Sample,detail.Sample,.75);
+                // Precompute only the finite probe's needed profile samples lazily.
+                var heights=new Dictionary<double,(double height,double grade)>();
+                Func<double,(double height,double grade)> elevation=s=>{
+                    if(!heights.TryGetValue(s,out var v)){var q=profile.Sample(s);v=(q.height,q.grade);heights.Add(s,v);}
+                    return v;
+                };
+                road=new EndlessSerpentine(2026,4,elevation);
+                var controls=new RegionalReliefControls(raw,natural,s=>elevation(s).height);
+                var windows=new Dictionary<long,MountainReliefField>();
+                surface=new WorldMountainSurface(2026,road,Layout,4,(x,z)=>{
+                    long band=(long)Math.Floor(z/880);
+                    if(!windows.TryGetValue(band,out var field))
+                    {field=controls.BuildWindow(band*880+440,442);windows.Add(band,field);}
+                    return field.Height(natural.Height(x,z),x,z);
+                });
+            }
+            else surface=new WorldMountainSurface(2026,road,Layout);
             EndlessRegion target=null;
             for(int i=1;i<16;i++)
             {
@@ -222,7 +252,7 @@ namespace NihongoRide.Runtime
         void Finish(bool pass,string reason)
         {
             if(done)return;done=true;
-            string report=$"Terrain tiles: {tiles.Count}; vertices: {vertices}; triangles: {triangles}; road chunks: {roadChunks}\n"+
+            string report=$"Experimental relief: {experimentalRelief}\nTerrain tiles: {tiles.Count}; vertices: {vertices}; triangles: {triangles}; road chunks: {roadChunks}\n"+
                 $"Seam samples: {seamSamples}; max world gap m: {maxSeam:F6}; normal angle deg: {maxNormal:F5}\n"+
                 $"Road support rays: {rays}; wide-turnout rays: {wideRays}; min/max underlay gap m: {minClearance:F4}/{maxClearance:F4}; 360 degree coverage rays: {coverageRays}\n"+
                 $"Max sampled slope rise/run: {maxSlope:F3}; peak terrain indexes: {surface?.PeakIndexes}\n"+reason;
