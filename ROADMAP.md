@@ -35,3 +35,6 @@ Bounded seeded region generator, disjoint world-space bands, exact portals, loca
 ## Shared mountain terrain
 Seeded world-space mountain height oracle, compact blended road constraints, shared normal halos, support underlay and actual tile/road collider probe implemented. Unity verification pending. Mixed LOD stitching, terrain residency/production indexed turnout planning and final atmosphere/visual acceptance remain open. See [world mountain terrain](docs/world-mountain-terrain.md).
 
+
+## Terrain calibration and LOD
+Corrected terrain probe and strict near-road zone passed locally (seed 2026); outer slope limits now advisory. Retain normalized 12 m kernel as experimental baseline. Next: mixed-resolution seam stitching, spatial LOD residency and Web frame budgeting. 16 m grid sampling enabled as a prerequisite, not a complete LOD implementation.

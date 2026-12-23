@@ -17,7 +17,7 @@ namespace NihongoRide.Core
         public WorldTerrainTile(WorldMountainSurface surface,long tileX,long tileZ,int step=2)
         {
             if(surface==null)throw new ArgumentNullException(nameof(surface));
-            if(step!=1&&step!=2&&step!=4&&step!=8)throw new ArgumentOutOfRangeException(nameof(step));
+            if(step!=1&&step!=2&&step!=4&&step!=8&&step!=16)throw new ArgumentOutOfRangeException(nameof(step));
             TileX=tileX;TileZ=tileZ;Step=step;Rows=Metres/step;
             int width=Rows+1,haloWidth=width+2;
             var halo=new double[haloWidth*haloWidth];

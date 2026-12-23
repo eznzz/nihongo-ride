@@ -57,3 +57,6 @@ SmoothedRouteElevation uses fixed global 32 m lattice and compact C2 kernel of r
 
 ## Balanced elevation experiment
 Blend 45% of 2048 m filter and 55% of 4096 m filter with a common 4096 m startup blend after the first 80 m. Global constant weights preserve C2 continuity. Existing filter defaults unchanged. This is a candidate, not an accepted runtime profile. Representative extreme-target tests check grade and grade rate; universal bounds, actual route fit and caching remain integration gates. No local clipping or forced horizontal region joins.
+
+## Revised slope acceptance (approved)
+Strict slope policy applies within 10 m of every road shoulder, including future and previously traversed branches. Beyond 10 m the existing slope limits are advisory visual targets, not rejection gates. Preserve continuous terrain, road support, planar non-overlap, smooth road elevation and hairpin-only wall policy everywhere. No artificial cliffs or exposed terrain edges. User-reported seed 2026 corrected probe: normalized 12 m kernel (factor 216), 25 tiles, zero seam mismatch, 874 support rays, maximum sampled slope 46.03 degrees; 5162 near-road samples with zero violations. Outside 10 m, 1795 advisory violations are deferred to visual acceptance. This is one sampled scene, not global validation.
